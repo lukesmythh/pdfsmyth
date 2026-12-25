@@ -684,12 +684,8 @@ export default defineConfig(({ command }) => {
     baseUrl === '/' &&
     (command === 'serve' || process.env.INCLUDE_DOCS === 'true')
       ? '/docs/'
-      : 'https://www.bentopdf.com/docs';
-  const showAds =
-    command === 'serve' ||
-    ['bentopdf.com', 'www.bentopdf.com'].includes(
-      process.env.VERCEL_PROJECT_PRODUCTION_URL ?? ''
-    );
+      : '/help';
+  const showAds = false;
 
   if (USE_CDN) {
     console.log('[Vite] Using CDN for WASM files (with local fallback)');
@@ -1071,3 +1067,4 @@ export default defineConfig(({ command }) => {
     },
   };
 });
+

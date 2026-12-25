@@ -51,8 +51,6 @@ const tesseractPackage = createRequire(import.meta.url)(
 const DEFAULT_TESSERACT_WORKER_URL = `https://cdn.jsdelivr.net/npm/tesseract.js@v${tesseractPackage.version}/dist/worker.min.js`;
 const DEFAULT_TESSERACT_CORE_URL = `https://cdn.jsdelivr.net/npm/tesseract.js-core@v${tesseractPackage.dependencies['tesseract.js-core'].substring(1)}/`;
 
-const DEFAULT_CORS_PROXY_ORIGIN =
-  'https://bentopdf-cors-proxy.bentopdf.workers.dev';
 const DEFAULT_OCR_FONT_CDN_ORIGIN = 'https://rawcdn.githack.com';
 
 const COMMON_HEADERS = [
@@ -88,7 +86,7 @@ export function buildSecurityHeaders(env = process.env) {
   ]);
 
   const corsProxyOrigin =
-    originOf(env.VITE_CORS_PROXY_URL) || DEFAULT_CORS_PROXY_ORIGIN;
+    originOf(env.VITE_CORS_PROXY_URL);
 
   const ocrFontOrigin =
     originOf(env.VITE_OCR_FONT_BASE_URL) || DEFAULT_OCR_FONT_CDN_ORIGIN;
@@ -203,3 +201,4 @@ if (
 ) {
   main();
 }
+

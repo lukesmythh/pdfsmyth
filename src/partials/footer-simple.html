@@ -5,17 +5,16 @@
         <div class="flex items-center mb-2">
           <img
             id="footer-logo"
-            src="{{baseUrl}}{{#if brandLogo}}{{brandLogo}}{{else}}images/favicon.svg{{/if}}"
-            alt="{{#if brandName}}{{brandName}}{{else}}Bento PDF{{/if}} Logo"
+            src="{{baseUrl}}{{#if brandLogo}}{{brandLogo}}{{else}}images/smythworld-logo.webp{{/if}}"
+            alt="{{#if brandName}}{{brandName}}{{else}}PDF SMYTHWORLD{{/if}} Logo"
             class="h-8 w-8 mr-2"
           />
           <span id="footer-brand" class="text-white font-bold text-lg"
-            >{{#if brandName}}{{brandName}}{{else}}BentoPDF{{/if}}</span
+            >{{#if brandName}}{{brandName}}{{else}}PDF SMYTHWORLD{{/if}}</span
           >
         </div>
         <p id="footer-copyright" class="text-gray-400 text-sm">
-          {{#if footerText}}{{footerText}}{{else}}&copy; 2026 BentoPDF. All
-          rights reserved.{{/if}}
+          <a data-smythworld-credit="true" href="https://smythworld.netlify.app" target="_blank" rel="noopener noreferrer" class="text-indigo-300 hover:underline">Made by SmythWorld IT Solutions</a><span class="mx-2">·</span><a href="/licensing" class="text-gray-400 hover:underline">Open-source licences</a><span class="mx-2">·</span><a href="https://github.com/lukesmythh/pdfsmyth" class="text-gray-400 hover:underline">Source code</a><span class="mx-2">·</span><a href="/help" class="text-gray-400 hover:underline">Help</a>
         </p>
         <p class="text-gray-500 text-xs mt-2">
           <span data-i18n="footer.version">Version</span>
@@ -26,3 +25,4 @@
     </div>
   </div>
 </footer>
+

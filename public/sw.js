@@ -1,11 +1,11 @@
 /**
- * BentoPDF Service Worker
+ * PDF SMYTHWORLD Service Worker
  * Caches WASM files and static assets for offline support and faster loading
  * Supports both local and CDN delivery with deduplication
  * Version: 1.1.0
  */
 
-const CACHE_VERSION = 'bentopdf-v13';
+const CACHE_VERSION = 'bentopdf-v13-smythworld-1';
 const CACHE_NAME = `${CACHE_VERSION}-static`;
 
 const trustedCdnOrigins = new Set(['https://cdn.jsdelivr.net']);
@@ -394,3 +394,4 @@ self.addEventListener('message', (event) => {
 
 // console.log('🎉 [ServiceWorker] Script loaded successfully! Ready to cache assets.');
 // console.log('📊 [ServiceWorker] Cache version:', CACHE_VERSION);
+

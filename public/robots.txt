@@ -1,12 +1,12 @@
-# BentoPDF Robots.txt
-# https://www.bentopdf.com
+# PDF SMYTHWORLD Robots.txt
+# https://pdfsmythworld.netlify.app
 
 # Allow all crawlers
 User-agent: *
 Allow: /
 
 # Sitemap location
-Sitemap: https://www.bentopdf.com/sitemap.xml
+Sitemap: https://pdfsmythworld.netlify.app/sitemap.xml
 
 # Disallow internal/system paths
 Disallow: /api/
@@ -21,4 +21,5 @@ Disallow: /*.br$
 Disallow: /tmp/
 Disallow: /temp/
 Disallow: /uploads/
+
 
