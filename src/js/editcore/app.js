@@ -14,6 +14,7 @@ window.addEventListener('unhandledrejection', (e) => {
     ((e.reason && (e.reason.stack || e.reason.message)) || e.reason);
 });
 import { PdfEngine, OBJ } from './core.js';
+import { transliterateBengali } from './avro-phonetic.js';
 import { applyTagSurgery } from './tagsurgery.js';
 import { pageHasPatternFill, protectPatternArtwork } from './shadingsurgery.js';
 import {
@@ -3996,6 +3997,67 @@ function openEditor(spec, caret) {
       adjustListLevel(e.shiftKey ? -1 : 1);
     }
   });
+  // Optional phonetic typing; only words typed in this editing session are converted.
+  let phoneticWord = '';
+  let phoneticReplacing = false;
+  const resetPhonetic = () => { phoneticWord = ''; };
+  const phoneticOn = () => $('smythBengali')?.checked === true;
+  ed.addEventListener('pointerdown', resetPhonetic);
+  ed.addEventListener('compositionstart', resetPhonetic);
+  ed.addEventListener('keydown', (event) => {
+    if (event.ctrlKey || event.metaKey || event.altKey ||
+        ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End','Tab','Escape','Enter','Delete','Backspace'].includes(event.key)) resetPhonetic();
+  }, true);
+  ed.addEventListener('beforeinput', (event) => {
+    if (phoneticReplacing) return;
+    if (!phoneticOn() || event.isComposing || event.inputType !== 'insertText') {
+      resetPhonetic();
+      return;
+    }
+    const data = event.data || '';
+    if (/^[a-zA-Z0-9]+$/.test(data)) {
+      phoneticWord += data;
+      return;
+    }
+    const raw = phoneticWord;
+    resetPhonetic();
+    if (!raw || !/^[ .,!?;]+$/.test(data) || !event.cancelable) return;
+    const sel = window.getSelection();
+    if (!sel?.rangeCount || !sel.isCollapsed || !ed.contains(sel.anchorNode)) return;
+    const original = sel.getRangeAt(0).cloneRange();
+    const prefix = original.cloneRange();
+    prefix.selectNodeContents(ed);
+    prefix.setEnd(original.startContainer, original.startOffset);
+    if (!prefix.toString().replace(/[\u200B\u2060]/g, '').endsWith(raw)) return;
+    const converted = transliterateBengali(raw);
+    if (converted === raw) return;
+    if (state.editing?.locked) {
+      const end = lockedCaretGet(ed);
+      if (end < raw.length) return;
+      lockedSelSet(ed, end - raw.length, end);
+    } else {
+      const range = original.cloneRange();
+      const node = original.startContainer;
+      if (node.nodeType !== Node.TEXT_NODE || original.startOffset < raw.length) return;
+      range.setStart(node, original.startOffset - raw.length);
+      sel.removeAllRanges();
+      sel.addRange(range);
+    }
+    if (sel.toString().replace(/[\u200B\u2060]/g, '') !== raw) {
+      sel.removeAllRanges(); sel.addRange(original); return;
+    }
+    // Notify the existing fallback-font listener before inserting Unicode.
+    const replacement = converted + data;
+    phoneticReplacing = true;
+    try {
+      ed.dispatchEvent(new InputEvent('beforeinput', {bubbles:true, inputType:'insertText', data:replacement}));
+      if (document.execCommand('insertText', false, replacement)) {
+        event.preventDefault();
+      } else {
+        sel.removeAllRanges(); sel.addRange(original);
+      }
+    } finally { phoneticReplacing = false; }
+  }, true);
   ed.addEventListener('beforeinput', (e) => {
     if (e.inputType !== 'historyUndo' && e.inputType !== 'historyRedo')
       unpristine();
