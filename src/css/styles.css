@@ -1885,3 +1885,21 @@ details > summary .icon {
   gap: 0.25rem;
   padding: 0.25rem 0;
 }
+
+
+/* Light upload and tool information surfaces, isolated from active editor canvases. */
+body:has(#uploader:not([hidden]):not(.hidden)) > nav[data-simple-nav]{background:#fff;border-color:#e2e5eb}
+body:has(#uploader:not([hidden]):not(.hidden)) > nav[data-simple-nav] .text-white{color:#20333d}
+#uploader:not([hidden]):not(.hidden){background:#f5f6f9;color:#20333d;min-height:65vh}
+#uploader #tool-uploader{background:#fff;border:1px solid #e2e5eb;border-radius:20px;box-shadow:0 8px 32px #20333d0c;color:#20333d}
+#uploader #tool-uploader h1{font-size:clamp(26px,4vw,38px);color:#20333d;letter-spacing:-.025em}
+#uploader #tool-uploader .text-gray-400,#uploader #tool-uploader .text-gray-500{color:#52616e}
+#uploader #tool-uploader #back-to-tools{color:#b91c25}
+#uploader #drop-zone{background:#fff7f7;border-color:#e7a0a5;border-radius:14px}
+#uploader #drop-zone:hover,#uploader #drop-zone:focus-within{background:#ffeded;border-color:#d92732}
+#uploader #drop-zone .font-semibold{display:inline-block;background:#d92732;color:white;border-radius:9px;padding:12px 22px;margin:0 4px 8px;font-size:15px}
+#uploader #drop-zone .ph-upload-simple{color:#d92732}
+#tool-landing{background:#f5f6f9;color:#52616e}
+#tool-landing .text-white{color:#20333d}
+#tool-landing .text-gray-400,#tool-landing .text-gray-300,#tool-landing .text-gray-500{color:#52616e}
+#tool-landing .bg-gray-800,#tool-landing .bg-gray-900{background:#fff;border-color:#e2e5eb}
