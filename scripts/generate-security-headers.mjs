@@ -155,7 +155,6 @@ export function buildSecurityHeaders(env = process.env) {
     '',
     ...['/docs', '/docs/*'].flatMap((docsPath) => [
       docsPath,
-      '  ! Content-Security-Policy',
       `  Content-Security-Policy: ${docsCsp}`,
       '',
     ]),
