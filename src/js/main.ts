@@ -687,6 +687,52 @@ const init = async () => {
       dom.toolGrid.appendChild(createCategoryGroup(category));
     });
 
+    // Build the menu from the same filtered registry as the tool grid.
+    const swPanel = document.getElementById('sw-tools-panel');
+    const swMenu = document.getElementById('sw-tools-menu') as HTMLDetailsElement | null;
+    if (swPanel && swMenu) {
+      swPanel.replaceChildren();
+      filteredCategories.forEach((category) => {
+        const section = document.createElement('section');
+        const heading = document.createElement('h3');
+        const categoryKey = categoryTranslationKeys[category.name];
+        heading.textContent = categoryKey ? t(categoryKey) : category.name;
+        section.append(heading);
+        category.tools.forEach((tool) => {
+          const key = toolTranslationKeys[tool.name];
+          const item = tool.href ? document.createElement('a') : document.createElement('button');
+          item.textContent = key ? t(`${key}.name`) : tool.name;
+          if (item instanceof HTMLAnchorElement && tool.href) item.href = tool.href;
+          else if (item instanceof HTMLButtonElement) {
+            item.type = 'button';
+            item.addEventListener('click', () => {
+              const search = document.getElementById('search-bar') as HTMLInputElement | null;
+              if (search) {
+                search.value = item.textContent || tool.name;
+                search.dispatchEvent(new Event('input', { bubbles: true }));
+              }
+              document.getElementById('grid-view')?.scrollIntoView({ block: 'start' });
+            });
+          }
+          item.addEventListener('click', () => { swMenu.open = false; });
+          section.append(item);
+        });
+        swPanel.append(section);
+      });
+      if (!swMenu.dataset.bound) {
+        swMenu.dataset.bound = 'true';
+        document.addEventListener('click', (event) => {
+          if (event.target instanceof Node && !swMenu.contains(event.target)) swMenu.open = false;
+        });
+        swMenu.addEventListener('keydown', (event) => {
+          if (event.key === 'Escape') {
+            swMenu.open = false;
+            swMenu.querySelector('summary')?.focus();
+          }
+        });
+      }
+    }
+
     const searchBar = document.getElementById('search-bar');
 
     const searchResultsContainer = document.createElement('div');
