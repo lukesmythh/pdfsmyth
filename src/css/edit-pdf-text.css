@@ -2361,3 +2361,17 @@
     z-index: 55;
   }
 }
+
+
+/* SmythWorld editor chrome only: document canvas and text layers unchanged. */
+#text-editor-app{--ecaccent:#d92732}
+#text-editor-app #toolbar{padding:9px 12px;gap:10px;box-shadow:0 2px 8px #0002}
+#text-editor-app #toolbar .btn{min-height:34px;font-weight:600}
+#text-editor-app #toolbar #save{background:#b91c25;border-color:#b91c25;color:#fff}
+#text-editor-app #toolbar #save:not(:disabled):hover{background:#991b23}
+#text-editor-app #toolbar label:has(#smythBengali){display:inline-flex;align-items:center;gap:7px;border-color:#b98b91}
+#text-editor-app #smythBengali{accent-color:#d92732}
+#text-editor-app #toolbar label:has(#smythBengali:checked){background:#b91c25;color:white;border-color:#b91c25}
+#text-editor-app #toolbar button:focus-visible,#text-editor-app #toolbar label:focus-within{outline:2px solid #fca5a5;outline-offset:2px}
+#text-editor-app #inspector{padding:16px}
+@media(max-width:768px){#text-editor-app #toolbar{padding:6px 8px;gap:5px}#text-editor-app #toolbar label:has(#smythBengali){font-size:12px;min-height:32px;flex-shrink:0}}

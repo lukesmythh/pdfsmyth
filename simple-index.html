@@ -46,7 +46,7 @@
     <link href="src/css/landing.css" rel="stylesheet" />
   </head>
 
-  <body class="lp antialiased">
+  <body class="lp sw-home antialiased">
     <!-- Simple Mode Navbar -->
     <nav
       class="bg-gray-800 border-b border-gray-700 sticky top-0 z-30"
@@ -66,6 +66,7 @@
               >
             </span>
           </div>
+          <div class="sw-navlinks"><a class="sw-desktop-link" href="/merge-pdf">Merge</a><a class="sw-desktop-link" href="/split-pdf">Split</a><a class="sw-desktop-link" href="/compress-pdf">Compress</a><a class="sw-desktop-link" href="/edit-pdf-text">Edit PDF</a><details id="sw-tools-menu" class="sw-tools-menu"><summary>All tools <span aria-hidden="true">⌄</span></summary><div id="sw-tools-panel" class="sw-tools-panel" aria-label="PDF tool categories"><p>Loading tools…</p></div></details><a href="https://smythworld.netlify.app/">Company</a></div>
         </div>
       </div>
     </nav>
@@ -74,14 +75,15 @@
       <!-- Simple Mode Header -->
       <div id="tools-header" class="text-center mb-12 pt-8">
         <h1 class="text-3xl md:text-4xl font-bold text-white mb-3">
-          <span data-i18n="simpleMode.title">PDF Tools</span>
+          <span>Powerful PDF tools. Endless possibilities.</span>
         </h1>
-        <p class="text-gray-400" data-i18n="simpleMode.subtitle">
-          Select a tool to get started
-        </p>
+        <p class="sw-intro">Edit, convert, compress and organize your documents with free browser-based tools.</p>
+        <div class="sw-trust"><span>✓ No registration</span><span>✓ English &amp; Bengali text editing</span><span>✓ Privacy-focused processing</span></div>
       </div>
 
       <div id="grid-view">
+        <div class="sw-feature"><div><strong>Edit PDFs in বাংলা &amp; English</strong><p>Type Bengali using your English keyboard directly in the PDF text editor.</p></div><a href="/edit-pdf-text">Try text editor →</a></div>
+        <div class="sw-quick"><a href="/edit-pdf-text">Edit PDF Text <span>বাংলা / English</span></a><a href="/merge-pdf">Merge PDF</a><a href="/split-pdf">Split PDF</a><a href="/compress-pdf">Compress PDF</a></div>
         <div class="mb-8 max-w-lg mx-auto">
           <div class="relative">
             <span class="absolute inset-y-0 left-0 flex items-center pl-3">
@@ -112,6 +114,7 @@
           </div>
         </div>
 
+        <div id="sw-category-filters" class="sw-category-filters" aria-label="Browse PDF tool categories"></div>
         <div
           id="tool-grid"
           class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 md:gap-6"

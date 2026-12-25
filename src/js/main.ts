@@ -579,6 +579,7 @@ const init = async () => {
       }
 
       const icon = document.createElement('i');
+      tile.dataset.swTone = String(Array.from(tool.name).reduce((sum, char) => sum + char.charCodeAt(0), 0) % 6);
       icon.className = 'w-10 h-10 mb-3 text-indigo-400';
 
       if (tool.icon.startsWith('ph-')) {
@@ -687,6 +688,52 @@ const init = async () => {
       dom.toolGrid.appendChild(createCategoryGroup(category));
     });
 
+    // Build the menu from the same filtered registry as the tool grid.
+    const swPanel = document.getElementById('sw-tools-panel');
+    const swMenu = document.getElementById('sw-tools-menu') as HTMLDetailsElement | null;
+    if (swPanel && swMenu) {
+      swPanel.replaceChildren();
+      filteredCategories.forEach((category) => {
+        const section = document.createElement('section');
+        const heading = document.createElement('h3');
+        const categoryKey = categoryTranslationKeys[category.name];
+        heading.textContent = categoryKey ? t(categoryKey) : category.name;
+        section.append(heading);
+        category.tools.forEach((tool) => {
+          const key = toolTranslationKeys[tool.name];
+          const item = tool.href ? document.createElement('a') : document.createElement('button');
+          item.textContent = key ? t(`${key}.name`) : tool.name;
+          if (item instanceof HTMLAnchorElement && tool.href) item.href = tool.href;
+          else if (item instanceof HTMLButtonElement) {
+            item.type = 'button';
+            item.addEventListener('click', () => {
+              const search = document.getElementById('search-bar') as HTMLInputElement | null;
+              if (search) {
+                search.value = item.textContent || tool.name;
+                search.dispatchEvent(new Event('input', { bubbles: true }));
+              }
+              document.getElementById('grid-view')?.scrollIntoView({ block: 'start' });
+            });
+          }
+          item.addEventListener('click', () => { swMenu.open = false; });
+          section.append(item);
+        });
+        swPanel.append(section);
+      });
+      if (!swMenu.dataset.bound) {
+        swMenu.dataset.bound = 'true';
+        document.addEventListener('click', (event) => {
+          if (event.target instanceof Node && !swMenu.contains(event.target)) swMenu.open = false;
+        });
+        swMenu.addEventListener('keydown', (event) => {
+          if (event.key === 'Escape') {
+            swMenu.open = false;
+            swMenu.querySelector('summary')?.focus();
+          }
+        });
+      }
+    }
+
     const searchBar = document.getElementById('search-bar');
 
     const searchResultsContainer = document.createElement('div');
@@ -697,7 +744,36 @@ const init = async () => {
     renderFavorites();
     updateFavoritesHint();
 
+    const filterBar = document.getElementById('sw-category-filters');
+    if (filterBar) {
+      filterBar.replaceChildren();
+      const addFilter = (label: string, slug: string) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = label;
+        button.setAttribute('aria-pressed', String(slug === 'all'));
+        button.addEventListener('click', () => {
+          const search = searchBar as HTMLInputElement;
+          search.value = '';
+          search.dispatchEvent(new Event('input', { bubbles: true }));
+          filterBar.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+          dom.toolGrid.querySelectorAll<HTMLElement>(':scope > .category-group').forEach(group => {
+            const match = slug === 'all' || group.classList.contains('is-cat-' + slug);
+            group.style.display = match ? '' : 'none';
+            if (match && slug !== 'all' && group.classList.contains('collapsed')) group.querySelector<HTMLButtonElement>('.category-header')?.click();
+          });
+        });
+        filterBar.append(button);
+      };
+      addFilter('All tools', 'all');
+      filteredCategories.forEach(category => {
+        const key = categoryTranslationKeys[category.name];
+        addFilter(key ? t(key) : category.name, category.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''));
+      });
+    }
+
     searchBar.addEventListener('input', () => {
+      filterBar?.querySelectorAll('button').forEach((button, index) => button.setAttribute('aria-pressed', String(index === 0)));
       // @ts-expect-error TS(2339) FIXME: Property 'value' does not exist on type 'HTMLEleme... Remove this comment to see the full error message
       const searchTerm = searchBar.value.toLowerCase().trim();
       closeFavoriteMenu();
