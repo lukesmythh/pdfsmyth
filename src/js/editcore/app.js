@@ -104,9 +104,9 @@ const WEB_FALLBACK = (family, kind) => {
   if (kind === 'mono') return `"${family}", 'Courier New', ${bn}, monospace`;
   if (kind === 'serif') return `"${family}", 'Times New Roman', Times, ${bn}, serif`;
   const f = (family || '').toLowerCase();
-  if (f.includes('georgia')) return "Georgia, 'Times New Roman', serif";
+  if (f.includes('georgia')) return `Georgia, 'Times New Roman', ${bn}, serif`;
   if (f.includes('courier') || f.includes('mono'))
-    return "'Courier New', monospace";
+    return `'Courier New', ${bn}, monospace`;
   if (
     f.includes('times') ||
     f.includes('serif') ||
@@ -115,7 +115,7 @@ const WEB_FALLBACK = (family, kind) => {
     f.includes('garamond') ||
     f.includes('book')
   )
-    return "'Times New Roman', Times, serif";
+    return `'Times New Roman', Times, ${bn}, serif`;
   if (family && !/helvetica|arial/i.test(family))
     return `"${family}", Helvetica, Arial, ${bn}, sans-serif`;
   return `Helvetica, Arial, ${bn}, sans-serif`;
@@ -4101,7 +4101,7 @@ function openEditor(spec, caret) {
     const last = chosen.endContainer;
     const span = first.parentElement?.closest('span[data-src]');
     if (first.nodeType !== Node.TEXT_NODE || last.nodeType !== Node.TEXT_NODE ||
-        !span || span.dataset.atomic === '1') {
+        span?.dataset.atomic === '1' || last.parentElement?.closest('[data-atomic="1"]')) {
       sel.removeAllRanges(); sel.addRange(original); return;
     }
     const replacement = converted + data;
@@ -4117,8 +4117,9 @@ function openEditor(spec, caret) {
         chosen.deleteContents();
         // Preserve the first run's formatting, even when a soft wrap divided the word.
         if (ed.contains(first)) {
-          first.insertData(Math.min(at, first.length), replacement);
-          sel.collapse(first, Math.min(at, first.length - replacement.length) + replacement.length);
+          const insertionOffset = Math.min(at, first.length);
+          first.insertData(insertionOffset, replacement);
+          sel.collapse(first, insertionOffset + replacement.length);
         } else {
           const node = document.createTextNode(replacement);
           chosen.insertNode(node);
