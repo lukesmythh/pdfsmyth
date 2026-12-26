@@ -1,3 +1,4 @@
+import './prepare-bengali-fonts.mjs';
 import { spawnSync } from 'node:child_process';
 import { updateDist, BRAND, ORIGIN } from './smythworld-brand.mjs';
 import path from 'node:path';

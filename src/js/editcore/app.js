@@ -61,13 +61,52 @@ function pushUndo(entry) {
   state.redo = [];
 }
 
+const BENGALI_FONT_FILES = {
+  'Noto Sans Bengali': 'NotoSansBengali',
+  'Noto Serif Bengali': 'NotoSerifBengali',
+};
+const bengaliFontLoads = new Map();
+function loadBuiltInBengaliFont(family) {
+  if (!Object.hasOwn(BENGALI_FONT_FILES, family)) return Promise.resolve(false);
+  if (!bengaliFontLoads.has(family)) {
+    const promise = (async () => {
+      for (const [style, weight, key] of [['Regular','400','00'], ['Bold','700','10']]) {
+        const url = new URL((import.meta.env.BASE_URL || '/') + 'fonts/bengali/' + BENGALI_FONT_FILES[family] + '-' + style + '.ttf', location.origin);
+        const response = await fetch(url);
+        if (!response.ok) throw Error('Font file unavailable: '+family+' '+style);
+        const buffer = await response.arrayBuffer();
+        const face = new FontFace(family, buffer.slice(0), {weight});
+        await face.load();
+        document.fonts.add(face);
+        const bytes = new Uint8Array(buffer);
+        PdfEngine.localFonts.set(family+'|'+key, bytes);
+        if (key === '00') {
+          PdfEngine.localFonts.set(family, bytes);
+          PdfEngine.fallbackFonts.set(family, bytes);
+        }
+      }
+      _fontADCache.clear();
+      return true;
+    })().catch(error => {
+      bengaliFontLoads.delete(family);
+      console.warn('Built-in Bengali font failed:', error);
+      return false;
+    });
+    bengaliFontLoads.set(family,promise);
+  }
+  return bengaliFontLoads.get(family);
+}
+
 const WEB_FALLBACK = (family, kind) => {
-  if (kind === 'mono') return `"${family}", 'Courier New', monospace`;
-  if (kind === 'serif') return `"${family}", 'Times New Roman', Times, serif`;
+  if (Object.hasOwn(BENGALI_FONT_FILES, family))
+    return `"${family}", "Noto Sans Bengali", sans-serif`;
+  const bn = '"Noto Sans Bengali"';
+  if (kind === 'mono') return `"${family}", 'Courier New', ${bn}, monospace`;
+  if (kind === 'serif') return `"${family}", 'Times New Roman', Times, ${bn}, serif`;
   const f = (family || '').toLowerCase();
-  if (f.includes('georgia')) return "Georgia, 'Times New Roman', serif";
+  if (f.includes('georgia')) return `Georgia, 'Times New Roman', ${bn}, serif`;
   if (f.includes('courier') || f.includes('mono'))
-    return "'Courier New', monospace";
+    return `'Courier New', ${bn}, monospace`;
   if (
     f.includes('times') ||
     f.includes('serif') ||
@@ -76,10 +115,10 @@ const WEB_FALLBACK = (family, kind) => {
     f.includes('garamond') ||
     f.includes('book')
   )
-    return "'Times New Roman', Times, serif";
+    return `'Times New Roman', Times, ${bn}, serif`;
   if (family && !/helvetica|arial/i.test(family))
-    return `"${family}", Helvetica, Arial, sans-serif`;
-  return 'Helvetica, Arial, sans-serif';
+    return `"${family}", Helvetica, Arial, ${bn}, sans-serif`;
+  return `Helvetica, Arial, ${bn}, sans-serif`;
 };
 
 const rgbaToCss = (n) =>
@@ -190,6 +229,15 @@ const engineReady = new Promise((resolve) => {
   }
   engineReadyResolve(true);
   wireUI();
+  const bengaliToggle = $('smythBengali');
+  if (bengaliToggle) {
+    bengaliToggle.disabled = true;
+    void loadBuiltInBengaliFont('Noto Sans Bengali').then(ok => {
+      bengaliToggle.disabled = false;
+      if (!ok) bengaliToggle.title = 'Bengali font could not load; select a font before editing.';
+      if (state.editing?.locked) schedulePreview();
+    });
+  }
   const params = new URLSearchParams(location.search);
   const trace = params.get('trace')
     ? (m) => {
@@ -4046,16 +4094,40 @@ function openEditor(spec, caret) {
     if (sel.toString().replace(/[\u200B\u2060]/g, '') !== raw) {
       sel.removeAllRanges(); sel.addRange(original); return;
     }
-    // Notify the existing fallback-font listener before inserting Unicode.
+    // Avoid execCommand's browser block insertion inside positioned PDF lines.
+    // Keep the replacement inside the original styled text node.
+    const chosen = sel.getRangeAt(0);
+    const first = chosen.startContainer;
+    const last = chosen.endContainer;
+    const span = first.parentElement?.closest('span[data-src]');
+    if (first.nodeType !== Node.TEXT_NODE || last.nodeType !== Node.TEXT_NODE ||
+        span?.dataset.atomic === '1' || last.parentElement?.closest('[data-atomic="1"]')) {
+      sel.removeAllRanges(); sel.addRange(original); return;
+    }
     const replacement = converted + data;
+    const at = chosen.startOffset;
     phoneticReplacing = true;
     try {
+      event.preventDefault();
       ed.dispatchEvent(new InputEvent('beforeinput', {bubbles:true, inputType:'insertText', data:replacement}));
-      if (document.execCommand('insertText', false, replacement)) {
-        event.preventDefault();
+      if (first === last) {
+        first.replaceData(at, chosen.endOffset - at, replacement);
+        sel.collapse(first, at + replacement.length);
       } else {
-        sel.removeAllRanges(); sel.addRange(original);
+        chosen.deleteContents();
+        // Preserve the first run's formatting, even when a soft wrap divided the word.
+        if (ed.contains(first)) {
+          const insertionOffset = Math.min(at, first.length);
+          first.insertData(insertionOffset, replacement);
+          sel.collapse(first, insertionOffset + replacement.length);
+        } else {
+          const node = document.createTextNode(replacement);
+          chosen.insertNode(node);
+          sel.collapse(node, node.length);
+        }
       }
+      if (state.editing) state.editing.lastSel = null;
+      ed.dispatchEvent(new InputEvent('input', {bubbles:true,inputType:'insertText',data:replacement}));
     } finally { phoneticReplacing = false; }
   }, true);
   ed.addEventListener('beforeinput', (e) => {
@@ -9448,6 +9520,7 @@ function wireUI() {
     'Tahoma',
     'Garamond',
     'Palatino',
+    ...Object.keys(BENGALI_FONT_FILES),
   ];
   $('fFamily').append(
     ...fams.map((f) => {
@@ -9709,7 +9782,13 @@ function wireUI() {
 
   $('fFamily').addEventListener('change', async (e) => {
     const fam = e.target.value;
-    await ensureLocalFontBytes(fam);
+    if (Object.hasOwn(BENGALI_FONT_FILES, fam)) {
+      if (!(await loadBuiltInBengaliFont(fam))) {
+        toast('Bengali font unavailable. Please reload and try again.');
+        updateChrome();
+        return;
+      }
+    } else await ensureLocalFontBytes(fam);
     styleTargetRuns((s) => {
       s.family = fam;
     });
@@ -10208,7 +10287,7 @@ async function loadSystemFonts(silent = false) {
     preloadScriptFonts();
     const sel = $('fFamily');
     const cur = sel.value;
-    const fams = [...localFontMeta.keys()].sort();
+    const fams = [...new Set([...Array.from(sel.options, o => o.value), ...localFontMeta.keys(), ...Object.keys(BENGALI_FONT_FILES)])].sort();
     sel.replaceChildren(
       ...fams.map((f) => {
         const o = document.createElement('option');
@@ -10224,6 +10303,7 @@ async function loadSystemFonts(silent = false) {
 }
 
 async function ensureLocalFontBytes(family) {
+  if (Object.hasOwn(BENGALI_FONT_FILES, family)) return loadBuiltInBengaliFont(family);
   const styles = localFontMeta.get(family);
   if (!styles || PdfEngine.localFonts.has(family)) return;
   const MAX = 40 * 1024 * 1024;
