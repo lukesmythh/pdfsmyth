@@ -29,7 +29,7 @@ const copy:Record<string,[string,string]>={
  '#tools-header h1 span':['Free online PDF tools for every document','সব ধরনের নথির জন্য বিনামূল্যে অনলাইন PDF টুল'],
  '.sw-feature strong':['Edit PDFs in বাংলা & English','বাংলা ও ইংরেজিতে PDF সম্পাদনা করুন'],
  '#sw-recent-title':['Recently used tools','সম্প্রতি ব্যবহৃত টুল'],
- '#sw-clear-recent':['Clear history','ইতিহাস মুছুন'],
+ '#sw-clear-recent span':['Clear history','ইতিহাস মুছুন'],
  'label[for=sw-theme]':['Appearance','থিম']
 };
 function applyLanguage(){
@@ -46,7 +46,16 @@ applyLanguage();
 function renderRecent(){
   if(!recent||!list)return;
   const items=loadRecent();list.replaceChildren();recent.hidden=items.length===0;
-  for(const item of items){const a=document.createElement('a');a.href=item.path;a.textContent=item.label;list.append(a);}
+  for(const item of items){
+    const a=document.createElement('a');a.href=item.path;a.className='sw-recent-card';
+    const icon=document.createElement('span');icon.className='sw-recent-icon';icon.setAttribute('aria-hidden','true');
+    const source=Array.from(document.querySelectorAll<HTMLAnchorElement>('a.tool-card')).find(x=>x.pathname===item.path);
+    const original=source?.querySelector('svg,i');
+    if(original)icon.append(original.cloneNode(true));else icon.textContent='PDF';
+    const label=document.createElement('span');label.className='sw-recent-label';label.textContent=item.label;
+    const arrow=document.createElement('span');arrow.className='sw-recent-arrow';arrow.textContent='›';arrow.setAttribute('aria-hidden','true');
+    a.append(icon,label,arrow);list.append(a);
+  }
 }
 clear?.addEventListener('click',()=>{write(historyKey,'[]');renderRecent();document.querySelector<HTMLInputElement>('#search-bar')?.focus()});
 document.addEventListener('click',event=>{
@@ -55,7 +64,7 @@ document.addEventListener('click',event=>{
   if(!a)return;
   const url=new URL(a.href,location.href);
   if(url.origin!==location.origin||!validPath(url.pathname))return;
-  const label=(a.querySelector('h3')?.textContent||a.textContent||url.pathname.slice(1)).trim().slice(0,100);
+  const label=(a.querySelector('h3,.sw-recent-label')?.textContent||a.textContent||url.pathname.slice(1)).trim().slice(0,100);
   write(historyKey,JSON.stringify([{path:url.pathname,label},...loadRecent().filter(x=>x.path!==url.pathname)].slice(0,8)));
 });
 window.addEventListener('pageshow',renderRecent);
