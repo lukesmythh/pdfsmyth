@@ -997,7 +997,7 @@ const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll
 export function addToolGuide(html,slug,origin){
  const g=guides[slug];if(!g)return html;
  const [title,desc,use,steps,limit,related]=g;
- const full=title+' | PDF SMYTHWORLD';
+ const full=title+' | All PDF Tools';
  html=html.replace(/<title>[\s\S]*?<\/title>/i,'<title>'+esc(full)+'</title>');
  html=html.replace(/<meta\b[^>]*(?:name|property)=["'](?:description|title|og:title|og:description|twitter:title|twitter:description)["'][^>]*>/gi,'');
  const meta=[['name','description',desc],['property','og:title',full],['property','og:description',desc],['name','twitter:title',full],['name','twitter:description',desc]].map(([k,n,v])=>'<meta '+k+'="'+n+'" content="'+esc(v)+'">').join('');

@@ -1,6 +1,6 @@
 {
-  "name": "PDF SMYTHWORLD",
-  "short_name": "PDF SMYTHWORLD",
+  "name": "All PDF Tools",
+  "short_name": "PDF Tools",
   "description": "Browser-based PDF tools by SmythWorld IT Solutions",
   "start_url": "/",
   "display": "standalone",
