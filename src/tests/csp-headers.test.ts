@@ -139,7 +139,7 @@ describe('deployment configs match the generator', () => {
     const file = defaults.staticHeaders;
     expect(file).toContain(`/*\n  Content-Security-Policy: ${defaults.csp}\n`);
     expect(file).toContain(
-      `/docs/*\n  ! Content-Security-Policy\n  Content-Security-Policy: ${defaults.docsCsp}\n`
+      `/docs/*\n  Content-Security-Policy: ${defaults.docsCsp}\n`
     );
     for (const line of file.split('\n')) {
       expect(line.length).toBeLessThanOrEqual(2000);
