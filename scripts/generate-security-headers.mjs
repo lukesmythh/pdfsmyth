@@ -112,14 +112,16 @@ export function buildSecurityHeaders(env = process.env) {
     env.DISABLE_GITHUB_STARS === 'true' || env.SIMPLE_MODE === 'true';
   const githubApiSource = githubStarsDisabled ? '' : ' https://api.github.com';
 
+  const analyticsScript = 'https://www.googletagmanager.com';
+  const analyticsConnect = 'https://www.google-analytics.com https://region1.google-analytics.com https://www.googletagmanager.com';
   const directives = [
     `default-src 'self'`,
-    `script-src 'self' 'wasm-unsafe-eval' 'unsafe-eval' blob: ${scriptSources.join(' ')}`.trim(),
+    `script-src 'self' 'wasm-unsafe-eval' 'unsafe-eval' blob: ${scriptSources.join(' ')} ${analyticsScript}`.trim(),
     `worker-src 'self' blob:`,
     `style-src 'self' 'unsafe-inline' https://fonts.googleapis.com`,
     `img-src 'self' data: blob: https:`,
     `font-src 'self' data: https://fonts.gstatic.com ${fontOrigins.join(' ')}`.trim(),
-    `connect-src 'self' blob:${githubApiSource} https://fonts.gstatic.com ${connectOrigins.join(' ')}`.trim(),
+    `connect-src 'self' blob:${githubApiSource} https://fonts.gstatic.com ${connectOrigins.join(' ')} ${analyticsConnect}`.trim(),
     `object-src 'none'`,
     `base-uri 'self'`,
     `frame-src 'self' blob:`,
