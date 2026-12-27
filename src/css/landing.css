@@ -2399,3 +2399,14 @@ body.lp.sw-home{--lp-bg:#f5f6f9;--lp-bg-2:#fff;--lp-bg-3:#fff6f6;--lp-well:#f5f6
 @media(max-width:600px){.sw-home .sw-feature{flex-direction:column;align-items:flex-start;padding:16px}.sw-home .sw-category-filters{gap:6px}.sw-home .sw-category-filters button{font-size:12px;padding:7px 10px}}
 
 .sw-editorial{max-width:1160px;margin:32px auto;padding:24px;color:#26364a;line-height:1.65}.sw-editorial h2{font-size:1.5rem;font-weight:700;color:#172033;margin:18px 0 8px}.sw-editorial h3{font-size:1.05rem;font-weight:700;margin-bottom:8px}.sw-editorial-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;margin:20px 0}.sw-editorial article{background:#fff;border:1px solid #dbe2ea;border-radius:12px;padding:20px}.sw-editorial a,.sw-policy-links a{color:#164c9c;text-decoration:underline;text-underline-offset:3px}.sw-editorial a:focus-visible,.sw-policy-links a:focus-visible{outline:3px solid #2563eb;outline-offset:3px}.sw-policy-links{margin-top:12px;line-height:1.8;font-size:14px}
+
+/* All PDF Tools launch polish */
+.sw-home nav[data-simple-nav] .sw-brand{display:flex;align-items:center;min-width:0;flex-shrink:0;border-radius:6px}
+.sw-home nav[data-simple-nav] .sw-brand img{width:clamp(156px,23vw,260px);height:auto;max-height:60px;object-fit:contain}
+.sw-home nav[data-simple-nav] .sw-navlinks{gap:clamp(6px,1.25vw,20px);white-space:nowrap}
+.sw-home .sw-footer-brand{display:inline-block;background:white;padding:8px 12px;border-radius:8px;margin-bottom:12px;max-width:100%}.sw-home .sw-footer-brand img{width:240px;height:auto;max-width:100%}
+.sw-home .sw-skip{position:fixed;top:8px;left:8px;z-index:100;transform:translateY(-150%);background:#fff;color:#162443;padding:12px;border:2px solid #b91c25;border-radius:8px}.sw-home .sw-skip:focus{transform:none}
+.sw-home :is(a,button,summary):focus-visible{outline:3px solid #b91c25;outline-offset:3px}.sw-home #grid-view{scroll-margin-top:84px}.sw-home .sw-search-status{font-size:14px;color:#475569;line-height:1.5;margin:0 0 12px}.sw-home .sw-search-status:empty{display:none}.sw-home .sw-category-filters button{min-height:40px}.sw-home .sw-tools-menu summary{min-height:44px}
+@media(max-width:1050px){.sw-home .sw-desktop-link{display:none}}
+@media(max-width:600px){.sw-home nav[data-simple-nav] .sw-brand img{width:156px;max-height:48px}.sw-home .sw-navlinks>a{display:none}.sw-home #search-bar{padding-right:14px}.sw-home .sw-category-filters button{min-height:40px}.sw-home .sw-feature a{min-height:44px;display:inline-flex;align-items:center}.sw-home #tool-grid:not(.compact-mode) .tool-card{padding:13px;min-height:150px}.sw-home #tool-grid:not(.compact-mode) .tool-card h3{font-size:15px}.sw-home #tool-grid:not(.compact-mode) .tool-card p{font-size:13px}}
+@media(max-width:350px){.sw-home nav[data-simple-nav] .sw-brand img{width:132px}.sw-home .sw-tools-panel{grid-template-columns:1fr}}

@@ -1,12 +1,12 @@
-# PDF SMYTHWORLD Robots.txt
-# https://pdfsmythworld.netlify.app
+# All PDF Tools Robots.txt
+# https://allpdftools.online
 
 # Allow all crawlers
 User-agent: *
 Allow: /
 
 # Sitemap location
-Sitemap: https://pdfsmythworld.netlify.app/sitemap.xml
+Sitemap: https://allpdftools.online/sitemap.xml
 
 # Disallow internal/system paths
 Disallow: /api/
