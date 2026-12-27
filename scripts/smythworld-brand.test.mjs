@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
-import { BRAND, WEBSITE, SOURCE, ORIGIN, brandText, brandHtml, localHref, updateDist } from './smythworld-brand.mjs';
+import { BRAND, WEBSITE, SOURCE, ORIGIN, brandText, brandHtml, localHref, updateDist, prepareSeoPages } from './smythworld-brand.mjs';
 
 test('brand and local resources are rewritten without changing engine packages', () => {
   assert.equal(brandText('BentoPDF at https://www.bentopdf.com/edit-pdf-text'), BRAND+' at '+ORIGIN+'/edit-pdf-text');
@@ -46,8 +46,26 @@ test('production output branding removes promotional blog and creates accessible
     const sitemap=fs.readFileSync(path.join(dir,'sitemap.xml'),'utf8');
     assert.ok(sitemap.includes(ORIGIN+'/edit-pdf-text'));
     assert.ok(!sitemap.includes(ORIGIN+'/404'));
+    assert.ok(sitemap.includes(ORIGIN+'/bengali-pdf-editor'));
+    assert.ok(sitemap.includes(ORIGIN+'/bangla-pdf-editor'));
     assert.ok(!sitemap.includes('bentopdf.com'));
     assert.ok(fs.readFileSync(path.join(dir,'edit-pdf-text.html'),'utf8').includes('id="export"'));
     assert.ok(fs.existsSync(path.join(dir,'LICENSE.txt')));
   }finally{fs.rmSync(dir,{recursive:true,force:true})}
+});
+
+test('Bengali SEO landing pages exist before upstream audit',()=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'allpdf-seo-'));
+  try {
+    prepareSeoPages(dir);
+    for (const [slug,lang] of [['bengali-pdf-editor','en'],['bangla-pdf-editor','bn']]) {
+      const html=fs.readFileSync(path.join(dir,slug+'.html'),'utf8');
+      assert.ok(html.includes('<html lang="'+lang+'">'));
+      assert.ok(html.includes('rel="canonical" href="'+ORIGIN+'/'+slug+'"'));
+      assert.ok(html.includes('hreflang="en" href="'+ORIGIN+'/bengali-pdf-editor"'));
+      assert.ok(html.includes('hreflang="bn" href="'+ORIGIN+'/bangla-pdf-editor"'));
+      assert.ok(html.includes('href="/edit-pdf-text"'));
+      assert.doesNotMatch(html,/[—–]/);
+    }
+  }finally{fs.rmSync(dir,{recursive:true,force:true});}
 });
