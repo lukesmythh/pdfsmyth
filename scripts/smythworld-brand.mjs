@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { addToolGuide } from './smythworld-tool-seo.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -118,7 +119,7 @@ export function updateDist(dist) {
     const slug=path.basename(file,'.html');
     if(legacyPages.has(slug)){fs.writeFileSync(file,infoPage(slug));continue;}
     const route='/'+rel.replace(/(?:^|\/)index\.html$/,m=>m.startsWith('/')?'/':'').replace(/\.html$/,'');
-    fs.writeFileSync(file,brandHtml(fs.readFileSync(file,'utf8'),route));
+    fs.writeFileSync(file,addToolGuide(brandHtml(fs.readFileSync(file,'utf8'),route),slug,ORIGIN));
   }
   for(const slug of Object.keys(pages)) fs.writeFileSync(path.join(dist,slug+'.html'),infoPage(slug));
   const locales=path.join(dist,'locales');
