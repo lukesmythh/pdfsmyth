@@ -8,8 +8,8 @@ export const COMPANY='SmythWorld IT Solutions';
 export const WEBSITE='https://smythworld.netlify.app';
 export const ORIGIN='https://allpdftools.online';
 export const SOURCE='https://github.com/lukesmythh/pdfsmyth';
-const LOGO='/images/smythworld-logo.webp';
-const SOCIAL='/images/smythworld-logo.png';
+const LOGO='/images/allpdftools-icon.webp';
+const SOCIAL='/images/allpdftools-icon.webp';
 const oldSite=/(?:https?:)?\/\/(?:www\.)?bentopdf\.com(?=\/|[?#"'\s]|$)/gi;
 const oldSocial=/(?:https?:)?\/\/(?:www\.)?(?:discord\.gg\/Bgq3Ay3f2w|instagram\.com\/thebentopdf\/?|linkedin\.com\/company\/bentopdf\/?|linkedin\.com\/in\/abdullah-alam01\/?|(?:x|twitter)\.com\/(?:BentoPDF|alamdraws)\/?|(?:buymeacoffee\.com|ko-fi\.com)\/(?:bentopdf|alam00000)\/?)/gi;
 const oldRepo=/(?:https?:)?\/\/(?:www\.)?github\.com\/alam00000\/bentopdf(?=\/|[?#"'\s]|$)/gi;
@@ -71,7 +71,7 @@ export function brandHtml(input,route) {
   const canonical=ORIGIN+route;
   s=s.replace(/<meta\b([^>]*?(?:name|property)=["'](?:og:url|twitter:url)["'][^>]*?)>/gi,(m,attrs)=>'<meta '+attrs.replace(/content\s*=\s*(["'])[^"']*\1/i,'content="'+canonical+'"')+'>');
   const schema=JSON.stringify({'@context':'https://schema.org','@type':'WebSite',name:BRAND,url:ORIGIN+'/',publisher:{'@type':'Organization',name:COMPANY,url:WEBSITE,logo:ORIGIN+SOCIAL}}).replaceAll('<','\\u003c');
-  s=s.replace(/<\/head>/i,'<meta name="author" content="'+COMPANY+'"><meta name="apple-mobile-web-app-title" content="'+BRAND+'"><meta property="og:site_name" content="'+BRAND+'"><meta property="og:image" content="'+ORIGIN+SOCIAL+'"><meta name="twitter:image" content="'+ORIGIN+SOCIAL+'"><link rel="canonical" href="'+canonical+'"><link rel="icon" type="image/png" href="'+SOCIAL+'"><link rel="apple-touch-icon" href="/images/apple-touch-icon.png"><script type="application/ld+json">'+schema+'</script></head>');
+  s=s.replace(/<\/head>/i,'<meta name="author" content="'+COMPANY+'"><meta name="apple-mobile-web-app-title" content="'+BRAND+'"><meta property="og:site_name" content="'+BRAND+'"><meta property="og:image" content="'+ORIGIN+SOCIAL+'"><meta name="twitter:image" content="'+ORIGIN+SOCIAL+'"><link rel="canonical" href="'+canonical+'"><link rel="icon" type="image/webp" href="'+SOCIAL+'"><link rel="apple-touch-icon" href="/images/allpdftools-icon.webp"><script type="application/ld+json">'+schema+'</script></head>');
   // Footer templates already include credit, but editor pages with compact/no footer
   // also need a small visible credit without changing any editor controls.
   if(!s.includes('data-smythworld-credit')) {
