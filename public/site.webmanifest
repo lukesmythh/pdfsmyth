@@ -4,19 +4,19 @@
   "description": "Browser-based PDF tools by SmythWorld IT Solutions",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#222222",
-  "theme_color": "#4f46e5",
+  "background_color": "#ffffff",
+  "theme_color": "#b91c25",
   "orientation": "portrait-primary",
   "icons": [
     {
       "src": "/images/allpdftools-icon.webp",
-      "sizes": "80x73",
+      "sizes": "96x92",
       "type": "image/webp",
       "purpose": "any"
     },
     {
       "src": "/images/allpdftools-app.svg",
-      "sizes": "any",
+      "sizes": "512x512 any",
       "type": "image/svg+xml",
       "purpose": "any"
     }

@@ -131,11 +131,13 @@ const init = async () => {
         (divider as HTMLElement).style.display = 'none';
       });
 
-      const brandName = __BRAND_NAME__ || 'PDF SMYTHWORLD';
-      document.title = trText('{{brandName}} - {{title}}', {
-        brandName,
-        title: t('simpleMode.title'),
-      });
+      const brandName = __BRAND_NAME__ || 'All PDF Tools';
+      if (!document.body.classList.contains('sw-home')) {
+        document.title = trText('{{brandName}} - {{title}}', {
+          brandName,
+          title: t('simpleMode.title'),
+        });
+      }
 
       const toolsHeader = document.getElementById('tools-header');
       if (toolsHeader) {
@@ -636,6 +638,8 @@ const init = async () => {
         'category-tools grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 md:gap-6';
 
       const isCollapsed = collapsedCategories.includes(category.name);
+      header.setAttribute('aria-expanded', String(!isCollapsed));
+      toolsContainer.inert = isCollapsed;
       if (isCollapsed) {
         categoryGroup.classList.add('collapsed');
         toolsContainer.style.maxHeight = '0px';
@@ -651,6 +655,8 @@ const init = async () => {
 
       header.addEventListener('click', () => {
         const collapsed = categoryGroup.classList.toggle('collapsed');
+        header.setAttribute('aria-expanded', String(!collapsed));
+        toolsContainer.inert = collapsed;
         if (collapsed) {
           toolsContainer.style.maxHeight = toolsContainer.scrollHeight + 'px';
           toolsContainer.style.overflow = 'hidden';
@@ -781,7 +787,9 @@ const init = async () => {
         ':scope > .category-group'
       );
 
+      const searchStatus = document.getElementById('sw-search-status');
       if (!searchTerm) {
+        if (searchStatus) searchStatus.textContent = '';
         searchResultsContainer.classList.add('hidden');
         searchResultsContainer.innerHTML = '';
         categoryGroups.forEach((group) => {
@@ -840,6 +848,7 @@ const init = async () => {
       allTools.forEach((tool) => {
         searchResultsContainer.appendChild(tool);
       });
+      if (searchStatus) searchStatus.textContent = allTools.length ? `${allTools.length} matching ${allTools.length === 1 ? 'tool' : 'tools'}` : 'No matching tools. Try PDF, merge, convert, or another keyword.';
 
       createIcons({ icons });
     });
