@@ -73,6 +73,7 @@
       </div>
 
       <div id="grid-view" tabindex="-1">
+        <div class="sw-preferences" aria-label="Website preferences"><label for="sw-language">Language / ভাষা</label><select id="sw-language"><option value="en">English</option><option value="bn">বাংলা</option></select><label for="sw-theme">Appearance</label><select id="sw-theme"><option value="light">Light</option><option value="dark">Dark</option><option value="system">System</option></select></div>
         <div class="sw-feature"><div><strong>Edit PDFs in বাংলা &amp; English</strong><p>Type Bengali using your English keyboard directly in the PDF text editor. <a href="/bengali-pdf-editor" style="text-decoration:underline;background:none;padding:0">Bengali PDF guide</a> · <a href="/bangla-pdf-editor" lang="bn" style="text-decoration:underline;background:none;padding:0">বাংলা</a></p></div><a href="/edit-pdf-text">Try text editor →</a></div>
         <div class="sw-quick"><a href="/edit-pdf-text">Edit PDF Text <span>বাংলা / English</span></a><a href="/merge-pdf">Merge PDF</a><a href="/split-pdf">Split PDF</a><a href="/compress-pdf">Compress PDF</a></div>
         <div class="mb-8 max-w-lg mx-auto">
@@ -105,6 +106,7 @@
           </div>
         </div>
 
+        <section id="sw-recent" class="sw-recent" hidden aria-labelledby="sw-recent-title"><div class="sw-recent-head"><h2><span class="sw-recent-clock" aria-hidden="true">◷</span><span id="sw-recent-title">Recently used tools</span></h2><button type="button" id="sw-clear-recent"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 10v7m4-7v7"/></svg><span>Clear history</span></button></div><div id="sw-recent-list" class="sw-recent-list"></div></section>
         <p id="sw-search-status" role="status" aria-live="polite" class="sw-search-status"></p>
         <div id="sw-category-filters" class="sw-category-filters" aria-label="Browse PDF tool categories"></div>
         <div
@@ -250,6 +252,7 @@
     <script type="module" src="src/js/utils/lucide-init.ts"></script>
     <script type="module" src="src/js/utils/simple-mode-footer.ts"></script>
     <script type="module" src="src/js/main.ts"></script>
+    <script type="module" src="src/js/sw-home-preferences.ts"></script>
     <script type="module" src="src/js/sw-register.ts"></script>
   </body>
 </html>

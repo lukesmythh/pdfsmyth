@@ -2375,3 +2375,10 @@
 #text-editor-app #toolbar button:focus-visible,#text-editor-app #toolbar label:focus-within{outline:2px solid #fca5a5;outline-offset:2px}
 #text-editor-app #inspector{padding:16px}
 @media(max-width:768px){#text-editor-app #toolbar{padding:6px 8px;gap:5px}#text-editor-app #toolbar label:has(#smythBengali){font-size:12px;min-height:32px;flex-shrink:0}}
+
+#text-editor-app .smyth-bn-candidates{display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding:4px 6px;border:1px solid #b98b91;border-radius:8px;background:#fff;color:#172033;max-width:100%}
+#text-editor-app .smyth-bn-candidates[hidden]{display:none}
+#text-editor-app .smyth-bn-option{font-family:"Noto Sans Bengali",sans-serif;font-size:16px;font-weight:600;color:#172033;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:5px 10px;min-height:34px;cursor:pointer}
+#text-editor-app .smyth-bn-option:first-child{background:#fff0f1;border-color:#e7a0a5;color:#991b1b}
+#text-editor-app .smyth-bn-option:hover,#text-editor-app .smyth-bn-option:focus-visible{outline:2px solid #b91c25;outline-offset:1px}
+@media(max-width:768px){#text-editor-app .smyth-bn-option{min-height:40px;padding:6px 10px}#text-editor-app .smyth-bn-candidates{max-width:calc(100vw - 24px)}}

@@ -15,6 +15,7 @@ window.addEventListener('unhandledrejection', (e) => {
 });
 import { PdfEngine, OBJ } from './core.js';
 import { transliterateBengali } from './avro-phonetic.js';
+import { bengaliCandidates } from './bengali-candidates.js';
 import { applyTagSurgery } from './tagsurgery.js';
 import { pageHasPatternFill, protectPatternArtwork } from './shadingsurgery.js';
 import {
@@ -4048,11 +4049,44 @@ function openEditor(spec, caret) {
   // Optional phonetic typing; only words typed in this editing session are converted.
   let phoneticWord = '';
   let phoneticReplacing = false;
-  const resetPhonetic = () => { phoneticWord = ''; };
+  const candidateBox = $('smythBengaliCandidates');
+  let candidates = [];
+  let selectedCandidate = 0;
+  const resetPhonetic = () => {
+    phoneticWord = ''; candidates = []; selectedCandidate = 0;
+    if (candidateBox) { candidateBox.hidden = true; candidateBox.replaceChildren(); }
+  };
+  function showCandidates() {
+    if (!candidateBox || !phoneticWord || !phoneticOn()) return;
+    candidates = bengaliCandidates(phoneticWord);
+    selectedCandidate = 0;
+    candidateBox.replaceChildren();
+    candidateBox.hidden = !candidates.length;
+    candidates.forEach((word,index) => {
+      const button=document.createElement('button');
+      button.type='button';button.textContent=word;button.lang='bn';
+      button.className='smyth-bn-option';
+      button.setAttribute('aria-label',word+' (Alt+'+(index+1)+')');
+      button.addEventListener('pointerdown',event=>event.preventDefault());
+      button.addEventListener('click',()=>{
+        if (!ed.isConnected || !phoneticOn()) return;
+        selectedCandidate=index;
+        ed.dispatchEvent(new InputEvent('beforeinput',{bubbles:true,cancelable:true,inputType:'insertText',data:' '}));
+      });
+      candidateBox.append(button);
+    });
+  }
   const phoneticOn = () => $('smythBengali')?.checked === true;
   ed.addEventListener('pointerdown', resetPhonetic);
+  ed.addEventListener('blur', resetPhonetic);
+  ed.addEventListener('input', () => { if(!phoneticReplacing && phoneticWord) showCandidates(); });
   ed.addEventListener('compositionstart', resetPhonetic);
   ed.addEventListener('keydown', (event) => {
+    if (phoneticOn() && phoneticWord && event.altKey && /^[1-5]$/.test(event.key) && candidates[Number(event.key)-1]) {
+      event.preventDefault();event.stopImmediatePropagation();selectedCandidate=Number(event.key)-1;
+      ed.dispatchEvent(new InputEvent('beforeinput',{bubbles:true,cancelable:true,inputType:'insertText',data:' '}));
+      return;
+    }
     if (event.ctrlKey || event.metaKey || event.altKey ||
         ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End','Tab','Escape','Enter','Delete','Backspace'].includes(event.key)) resetPhonetic();
   }, true);
@@ -4068,6 +4102,7 @@ function openEditor(spec, caret) {
       return;
     }
     const raw = phoneticWord;
+    const preferred = candidates[selectedCandidate];
     resetPhonetic();
     if (!raw || !/^[ .,!?;]+$/.test(data) || !event.cancelable) return;
     const sel = window.getSelection();
@@ -4077,7 +4112,7 @@ function openEditor(spec, caret) {
     prefix.selectNodeContents(ed);
     prefix.setEnd(original.startContainer, original.startOffset);
     if (!prefix.toString().replace(/[\u200B\u2060]/g, '').endsWith(raw)) return;
-    const converted = transliterateBengali(raw);
+    const converted = preferred || transliterateBengali(raw);
     if (converted === raw) return;
     if (state.editing?.locked) {
       const end = lockedCaretGet(ed);
@@ -9510,6 +9545,7 @@ function setOnSaved(fn) {
 
 function wireUI() {
   const fams = [
+    ...Object.keys(BENGALI_FONT_FILES),
     'Helvetica',
     'Arial',
     'Times New Roman',
@@ -9520,12 +9556,12 @@ function wireUI() {
     'Tahoma',
     'Garamond',
     'Palatino',
-    ...Object.keys(BENGALI_FONT_FILES),
   ];
   $('fFamily').append(
     ...fams.map((f) => {
       const o = document.createElement('option');
-      o.value = o.textContent = f;
+      o.value = f;
+      o.textContent = Object.hasOwn(BENGALI_FONT_FILES,f) ? f+' (বাংলা)' : f;
       return o;
     })
   );
