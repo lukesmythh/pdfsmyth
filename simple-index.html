@@ -5,11 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <!-- Primary Meta Tags -->
-    <title>PDF SMYTHWORLD | PDF Tools</title>
+    <title>Free PDF Tools & Bengali PDF Text Editor | PDF SMYTHWORLD</title>
     <meta name="title" content="PDF SMYTHWORLD" />
     <meta
       name="description"
-      content="Free online PDF tools - Merge, split, compress, convert PDFs. 100% browser-based, no signup required, unlimited files."
+      content="Edit English and Bengali PDF text, merge, split and compress documents with PDF SMYTHWORLD. Explore practical guides and browser-based PDF tools."
     />
 
     <!-- Mobile Web App -->
@@ -66,7 +66,7 @@
               >
             </span>
           </div>
-          <div class="sw-navlinks"><a class="sw-desktop-link" href="/merge-pdf">Merge</a><a class="sw-desktop-link" href="/split-pdf">Split</a><a class="sw-desktop-link" href="/compress-pdf">Compress</a><a class="sw-desktop-link" href="/edit-pdf-text">Edit PDF</a><details id="sw-tools-menu" class="sw-tools-menu"><summary>All tools <span aria-hidden="true">⌄</span></summary><div id="sw-tools-panel" class="sw-tools-panel" aria-label="PDF tool categories"><p>Loading tools…</p></div></details><a href="https://smythworld.netlify.app/">Company</a></div>
+          <div class="sw-navlinks"><a class="sw-desktop-link" href="/merge-pdf">Merge</a><a class="sw-desktop-link" href="/split-pdf">Split</a><a class="sw-desktop-link" href="/compress-pdf">Compress</a><a class="sw-desktop-link" href="/edit-pdf-text">Edit PDF</a><details id="sw-tools-menu" class="sw-tools-menu"><summary>All tools <span aria-hidden="true">⌄</span></summary><div id="sw-tools-panel" class="sw-tools-panel" aria-label="PDF tool categories"><p>Loading tools…</p></div></details><a href="/help">Guides</a><a href="https://smythworld.netlify.app/">Company</a></div>
         </div>
       </div>
     </nav>
@@ -91,7 +91,7 @@
             </span>
             <input
               type="text"
-              id="search-bar"
+              id="search-bar" aria-label="Search PDF tools"
               class="w-full pl-10 pr-4 py-3 bg-gray-700 text-white border border-gray-600 rounded-lg focus:ring-indigo-500 focus:border-indigo-500"
               placeholder="Search for a tool (e.g., 'split', 'organize'...)"
               data-i18n-placeholder="tools.searchPlaceholder"
@@ -223,6 +223,16 @@
       </button>
     </div>
 
+    <section class="sw-editorial" aria-labelledby="sw-guide-heading">
+      <h2 id="sw-guide-heading">Practical PDF workflows</h2>
+      <p>Choose the right tool for your document, then check the result before sharing it.</p>
+      <div class="sw-editorial-grid">
+        <article><h3>Correct English or Bengali text</h3><p>Use the text editor for editable PDFs. Select a Bengali font and enable phonetic input to type বাংলা with an English keyboard. Scanned pages may require OCR first.</p><a href="/edit-pdf-text">Open text editor</a></article>
+        <article><h3>Prepare a school or office document bundle</h3><p>Combine related PDFs in the correct order. Inspect page boundaries and remove unintended blank pages before submitting your bundle.</p><a href="/merge-pdf">Merge documents</a></article>
+        <article><h3>Send a smaller attachment</h3><p>Compress image-heavy PDFs and compare the output size with the original. Check small text and diagrams for readability before emailing.</p><a href="/compress-pdf">Compress a PDF</a></article>
+      </div>
+      <h2>Document handling and support</h2><p>Most tools process files in your browser; some require external resources or network services. Keep a backup of important documents and verify exported files. <a href="/privacy">Read our privacy policy</a> or <a href="/help">explore English and Bengali guides</a>.</p>
+    </section>
     <!-- Simple mode footer -->
     <footer
       class="mt-16 border-t-2 border-gray-700 py-8"
@@ -244,7 +254,7 @@
             <p class="text-gray-400 text-sm">
               <a data-smythworld-credit="true" href="https://smythworld.netlify.app" target="_blank" rel="noopener noreferrer" class="text-indigo-300 hover:underline">Made by SmythWorld IT Solutions</a><span class="mx-2">·</span><a href="/licensing" class="text-gray-400 hover:underline">Open-source licences</a><span class="mx-2">·</span><a href="https://github.com/lukesmythh/pdfsmyth" class="text-gray-400 hover:underline">Source code</a><span class="mx-2">·</span><a href="/help" class="text-gray-400 hover:underline">Help</a>
             </p>
-            <p class="text-gray-500 text-xs mt-2">
+            <p class="sw-policy-links"><a href="/about">About</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/contact">Contact</a> · <a href="/faq">FAQ</a></p><p class="text-gray-500 text-xs mt-2">
               <span data-i18n="footer.version">Version</span>
               <span id="app-version">{{appVersion}}</span>
             </p>
