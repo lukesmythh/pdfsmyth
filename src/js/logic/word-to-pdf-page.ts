@@ -97,20 +97,17 @@ onPageReady(() => {
         return;
       }
 
-      const converter = getLibreOfficeConverter();
-      console.log('[Word2PDF] Got converter instance');
-
-      // Initialize LibreOffice if not already done
-      console.log('[Word2PDF] Initializing LibreOffice...');
-      await converter.initialize((progress: LoadProgress) => {
-        console.log(
-          '[Word2PDF] Init progress:',
-          progress.percent + '%',
-          progress.message
-        );
-        showLoader(progress.message, progress.percent);
-      });
-      console.log('[Word2PDF] LibreOffice initialized successfully!');
+      const quick = document.querySelector<HTMLInputElement>('input[name="office-mode"]:checked')?.value === 'quick';
+      let convertFile: (file: File) => Promise<Blob>;
+      if (quick) {
+        showLoader('Preparing quick PDF...');
+        const { quickWordPdf } = await import('../utils/quick-word-pdf.js');
+        convertFile = quickWordPdf;
+      } else {
+        const converter = getLibreOfficeConverter();
+        await converter.initialize((progress: LoadProgress) => showLoader(progress.message, progress.percent));
+        convertFile = file => converter.convertToPdf(file);
+      }
 
       if (state.files.length === 1) {
         const originalFile = state.files[0];
@@ -118,7 +115,7 @@ onPageReady(() => {
 
         showLoader('Processing...');
 
-        const pdfBlob = await converter.convertToPdf(originalFile);
+        const pdfBlob = await convertFile(originalFile);
         console.log('[Word2PDF] Conversion complete! PDF size:', pdfBlob.size);
 
         const fileName =
@@ -161,7 +158,7 @@ onPageReady(() => {
             })
           );
 
-          const pdfBlob = await converter.convertToPdf(file);
+          const pdfBlob = await convertFile(file);
           console.log(
             `[Word2PDF] Converted ${file.name}, PDF size:`,
             pdfBlob.size
