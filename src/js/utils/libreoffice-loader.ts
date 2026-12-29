@@ -30,17 +30,31 @@ async function fetchAsDecompressedUrl(
   url: string,
   mimeType: string
 ): Promise<string> {
-  const response = await fetch(url);
-  if (!response.ok) {
-    throw new Error(
-      trText('Failed to fetch {{url}}: HTTP {{status}}', {
-        url,
-        status: response.status,
-      })
-    );
+  let blob: Blob;
+  if(import.meta.env.VITE_SW_SPLIT_OFFICE === 'true'){
+    const manifestResponse=await fetch(url+'.parts.json');
+    if(!manifestResponse.ok)throw new Error('Conversion engine manifest unavailable: '+manifestResponse.status);
+    const manifest=await manifestResponse.json() as {size:number;parts:{name:string;size:number}[]};
+    const absolute=new URL(url,location.href);
+    const filename=absolute.pathname.split('/').pop()!;
+    if(!Number.isSafeInteger(manifest.size)||manifest.size<=0||manifest.size>100*1024*1024||!Array.isArray(manifest.parts)||manifest.parts.length<1||manifest.parts.length>10)throw new Error('Invalid conversion engine manifest');
+    const chunks=await Promise.all(manifest.parts.map(async(part,index)=>{
+      if(part.name!==filename+'.part'+index+'.bin'||!Number.isSafeInteger(part.size)||part.size<=0||part.size>16*1024*1024)throw new Error('Invalid conversion engine chunk');
+      const response=await fetch(new URL(part.name,absolute));
+      if(!response.ok)throw new Error('Conversion engine chunk unavailable: '+response.status);
+      const data=await response.blob();
+      if(data.size!==part.size)throw new Error('Conversion engine chunk size mismatch');
+      return data;
+    }));
+    blob=new Blob(chunks);
+    if(blob.size!==manifest.size)throw new Error('Conversion engine size mismatch');
+  }else{
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error(trText('Failed to fetch {{url}}: HTTP {{status}}',{url,status:response.status}));
+    }
+    blob=await response.blob();
   }
-
-  let blob = await response.blob();
   const head = new Uint8Array(await blob.slice(0, 2).arrayBuffer());
   if (head[0] === GZIP_MAGIC_FIRST && head[1] === GZIP_MAGIC_SECOND) {
     const decompressed = blob
