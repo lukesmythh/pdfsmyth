@@ -5,7 +5,7 @@
  * Version: 1.1.0
  */
 
-const CACHE_VERSION = 'bentopdf-v13-smythworld-2';
+const CACHE_VERSION = 'bentopdf-v13-smythworld-3';
 const CACHE_NAME = `${CACHE_VERSION}-static`;
 
 const trustedCdnOrigins = new Set(['https://cdn.jsdelivr.net']);
@@ -78,6 +78,9 @@ self.addEventListener('fetch', (event) => {
 
   const isCDN = trustedCdnOrigins.has(url.origin);
   const isLocal = url.origin === location.origin;
+
+  // The office loader owns its versioned binary cache and streaming progress.
+  if (isLocal && url.pathname.includes('/libreoffice-wasm/') && url.searchParams.has('office_asset')) return;
 
   if (!isLocal && !isCDN) {
     return;
