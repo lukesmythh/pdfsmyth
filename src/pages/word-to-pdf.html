@@ -162,8 +162,7 @@
         <div class="flex items-center gap-2 text-gray-500 text-xs mt-4">
           <i data-lucide="info" class="w-4 h-4 flex-shrink-0"></i>
           <p data-i18n="tools.firstLoadNotice">
-            First load takes a moment as we download our conversion engine.
-            After that, all loads will be instant.
+            Choose Quick PDF for basic English DOCX text without the large engine download, or Full document conversion for richer documents. Repeat full conversions can reuse cached engine files.
           </p>
         </div>
 
@@ -187,6 +186,11 @@
         <div id="file-display-area" class="mt-4 space-y-2"></div>
 
         <div id="convert-options" class="hidden mt-6">
+          <fieldset class="mb-4 rounded-lg border border-gray-500 p-4 text-left">
+            <legend class="font-semibold px-2">Conversion method</legend>
+            <label class="flex gap-2 items-start mb-3"><input type="radio" name="office-mode" value="quick" class="mt-1"><span><strong>Quick PDF — basic English DOCX text</strong><br><small>Lightweight, no LibreOffice download. Plain text only; original formatting is not preserved. Complex documents and unsupported characters are rejected.</small></span></label>
+            <label class="flex gap-2 items-start"><input type="radio" name="office-mode" value="full" checked class="mt-1"><span><strong>Full document conversion</strong><br><small>Best for original formatting, Bengali and other languages, tables, images, DOC, ODT and RTF. First use downloads approximately 74 MiB.</small></span></label>
+          </fieldset>
           <button
             id="process-btn"
             class="btn-gradient w-full"
