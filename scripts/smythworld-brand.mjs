@@ -143,6 +143,16 @@ export function updateDist(dist) {
   }
   const mf=path.join(dist,'site.webmanifest');if(fs.existsSync(mf)){const m=JSON.parse(fs.readFileSync(mf,'utf8'));m.name=BRAND;m.short_name='PDF Tools';m.description='Browser-based PDF tools by SmythWorld IT Solutions';fs.writeFileSync(mf,JSON.stringify(m,null,2));}
   fs.copyFileSync(new URL('../LICENSE',import.meta.url),path.join(dist,'LICENSE.txt'));
+  // Ownership verification only: no ad script or advertising requests.
+  const adsenseMeta='<meta name="google-adsense-account" content="ca-pub-4332081985732145">';
+  for(const file of walk(dist).filter(f=>f.endsWith('.html'))) {
+    const html=fs.readFileSync(file,'utf8');
+    if(!/<\/head>/i.test(html))continue;
+    const next=html.replace(/<meta\b[^>]*\bname=["']google-adsense-account["'][^>]*>/gi,'').replace(/<\/head>/i,adsenseMeta+'</head>');
+    fs.writeFileSync(file,next);
+  }
+  // Google-authorized seller record for this publisher.
+  fs.writeFileSync(path.join(dist,'ads.txt'),'google.com, pub-4332081985732145, DIRECT, f08c47fec0942fa0\n');
   const sitemap=walk(dist).filter(f=>f.endsWith('.html')&&!['404','kura','hyper-compress','advertise','wasm-settings'].includes(path.basename(f,'.html'))&&!/<meta\b[^>]*name=["\']robots["\'][^>]*content=["\'][^"\']*noindex/i.test(fs.readFileSync(f,'utf8'))).map(f=>ORIGIN+'/'+path.relative(dist,f).split(path.sep).join('/').replace(/(?:^|\/)index\.html$/,m=>m.startsWith('/')?'/':'').replace(/\.html$/,''));
   fs.writeFileSync(path.join(dist,'sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+[...new Set(sitemap)].map(url=>'<url><loc>'+encode(url)+'</loc></url>').join('')+'</urlset>\n');
   const robot=path.join(dist,'robots.txt');if(fs.existsSync(robot))fs.writeFileSync(robot,brandText(fs.readFileSync(robot,'utf8')));
