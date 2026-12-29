@@ -51,6 +51,13 @@ test('production output branding removes promotional blog and creates accessible
     assert.ok(!sitemap.includes('bentopdf.com'));
     assert.ok(fs.readFileSync(path.join(dir,'edit-pdf-text.html'),'utf8').includes('id="export"'));
     assert.ok(fs.existsSync(path.join(dir,'LICENSE.txt')));
+    for(const name of ['index.html','edit-pdf-text.html','privacy.html','bangla-pdf-editor.html']){
+      const html=fs.readFileSync(path.join(dir,name),'utf8');
+      assert.equal((html.match(/name="google-adsense-account"/g)||[]).length,1);
+      assert.ok(html.includes('<meta name="google-adsense-account" content="ca-pub-4332081985732145"></head>'));
+      assert.doesNotMatch(html,/pagead2\.googlesyndication\.com/);
+    }
+    assert.equal(fs.readFileSync(path.join(dir,'ads.txt'),'utf8'),'google.com, pub-4332081985732145, DIRECT, f08c47fec0942fa0\n');
   }finally{fs.rmSync(dir,{recursive:true,force:true})}
 });
 
