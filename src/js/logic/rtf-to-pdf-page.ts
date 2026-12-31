@@ -106,7 +106,10 @@ onPageReady(() => {
 
         showLoader('Processing...');
 
-        const pdfBlob = await converter.convertToPdf(originalFile);
+        const pdfBlob = await converter.convertToPdf(
+          originalFile,
+          ({ message }) => showLoader(message)
+        );
 
         const fileName = originalFile.name.replace(/\.rtf$/i, '') + '.pdf';
 
@@ -138,7 +141,15 @@ onPageReady(() => {
             })
           );
 
-          const pdfBlob = await converter.convertToPdf(file);
+          const pdfBlob = await converter.convertToPdf(file, ({ message }) =>
+            showLoader(
+              trText('File {{number}} of {{total}}: {{stage}}', {
+                number: i + 1,
+                total: state.files.length,
+                stage: message,
+              })
+            )
+          );
 
           const baseName = file.name.replace(/\.rtf$/i, '');
           const pdfBuffer = await pdfBlob.arrayBuffer();

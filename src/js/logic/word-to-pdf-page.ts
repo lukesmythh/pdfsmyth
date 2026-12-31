@@ -118,7 +118,10 @@ onPageReady(() => {
 
         showLoader('Processing...');
 
-        const pdfBlob = await converter.convertToPdf(originalFile);
+        const pdfBlob = await converter.convertToPdf(
+          originalFile,
+          ({ message }) => showLoader(message)
+        );
         console.log('[Word2PDF] Conversion complete! PDF size:', pdfBlob.size);
 
         const fileName =
@@ -161,7 +164,15 @@ onPageReady(() => {
             })
           );
 
-          const pdfBlob = await converter.convertToPdf(file);
+          const pdfBlob = await converter.convertToPdf(file, ({ message }) =>
+            showLoader(
+              trText('File {{number}} of {{total}}: {{stage}}', {
+                number: i + 1,
+                total: state.files.length,
+                stage: message,
+              })
+            )
+          );
           console.log(
             `[Word2PDF] Converted ${file.name}, PDF size:`,
             pdfBlob.size

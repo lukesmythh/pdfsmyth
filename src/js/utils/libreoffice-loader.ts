@@ -1,227 +1,343 @@
-/**
- * LibreOffice WASM Converter Wrapper
- *
- * Uses @matbee/libreoffice-converter package for document conversion.
- * Handles progress tracking and provides simpler API.
- */
-
-import { WorkerBrowserConverter } from '@matbee/libreoffice-converter/browser';
-import type { InputFormat } from '@matbee/libreoffice-converter/browser';
-
 import { trText } from '../i18n/i18n.js';
 
-const LIBREOFFICE_LOCAL_PATH = import.meta.env.BASE_URL + 'libreoffice-wasm/';
+const ENGINE_PATH = import.meta.env.BASE_URL + 'libreoffice-wasm/';
+const ENGINE_DOWNLOAD_TIMEOUT_MS = 180_000;
+const WORKER_TIMEOUT_MS = 120_000;
 
 export interface LoadProgress {
   phase: 'loading' | 'initializing' | 'converting' | 'complete' | 'ready';
+  /** A negative value represents a stage whose completion cannot be measured. */
   percent: number;
   message: string;
 }
 
 export type ProgressCallback = (progress: LoadProgress) => void;
 
-// Singleton for converter instance
-let converterInstance: LibreOfficeConverter | null = null;
-
-const GZIP_MAGIC_FIRST = 0x1f;
-const GZIP_MAGIC_SECOND = 0x8b;
-
-async function fetchAsDecompressedUrl(
-  url: string,
-  mimeType: string
-): Promise<string> {
-  const response = await fetch(url);
-  if (!response.ok) {
-    throw new Error(
-      trText('Failed to fetch {{url}}: HTTP {{status}}', {
-        url,
-        status: response.status,
-      })
-    );
-  }
-
-  let blob = await response.blob();
-  const head = new Uint8Array(await blob.slice(0, 2).arrayBuffer());
-  if (head[0] === GZIP_MAGIC_FIRST && head[1] === GZIP_MAGIC_SECOND) {
-    const decompressed = blob
-      .stream()
-      .pipeThrough(new DecompressionStream('gzip'));
-    blob = await new Response(decompressed).blob();
-  }
-
-  return URL.createObjectURL(new Blob([blob], { type: mimeType }));
+interface WorkerReply {
+  id?: number;
+  type: 'loaded' | 'ready' | 'progress' | 'result' | 'error';
+  data?: Uint8Array<ArrayBuffer>;
+  error?: string;
+  progress?: { percent: number; message: string };
 }
 
-export class LibreOfficeConverter {
-  private converter: WorkerBrowserConverter | null = null;
-  private initialized = false;
-  private initializing = false;
-  private basePath: string;
+let converterInstance: LibreOfficeConverter | null = null;
 
-  constructor(basePath?: string) {
-    this.basePath = basePath || LIBREOFFICE_LOCAL_PATH;
+export class LibreOfficeConverter {
+  private worker: Worker | null = null;
+  private initialization: Promise<void> | null = null;
+  private abort = new AbortController();
+  private ready = false;
+  private queue = Promise.resolve();
+
+  constructor(private readonly basePath = ENGINE_PATH) {}
+
+  private asset(name: string): string {
+    return new URL(
+      this.basePath + name + '?v=' + __LIBREOFFICE_VERSION__,
+      location.href
+    ).href;
   }
 
-  async initialize(onProgress?: ProgressCallback): Promise<void> {
-    if (this.initialized) return;
-
-    if (this.initializing) {
-      while (this.initializing) {
-        await new Promise((r) => setTimeout(r, 100));
-      }
-      return;
+  private async download(
+    name: string,
+    mimeType: string,
+    signal: AbortSignal,
+    onProgress?: ProgressCallback
+  ): Promise<string> {
+    const response = await fetch(this.asset(name), { signal });
+    if (!response.ok || !response.body) {
+      throw new Error(
+        trText('Failed to fetch {{url}}: HTTP {{status}}', {
+          url: name,
+          status: response.status,
+        })
+      );
     }
 
-    this.initializing = true;
-    let progressCallback = onProgress; // Store original callback
-
-    try {
-      progressCallback?.({
+    const total = response.headers.get('Content-Encoding')
+      ? 0
+      : Number(response.headers.get('Content-Length'));
+    let received = 0;
+    let lastPercent = -2;
+    const report = (percent: number) => {
+      if (percent === lastPercent) return;
+      lastPercent = percent;
+      onProgress?.({
         phase: 'loading',
-        percent: 0,
-        message: trText('Loading conversion engine...'),
+        percent,
+        message: trText('Downloading conversion engine ({{file}})…', {
+          file: name,
+        }),
       });
+    };
+    report(total ? 0 : -1);
 
-      const [sofficeWasmUrl, sofficeDataUrl] = await Promise.all([
-        fetchAsDecompressedUrl(
-          `${this.basePath}soffice.wasm.gz`,
-          'application/wasm'
-        ),
-        fetchAsDecompressedUrl(
-          `${this.basePath}soffice.data.gz`,
-          'application/octet-stream'
-        ),
-      ]);
-
-      this.converter = new WorkerBrowserConverter({
-        sofficeJs: `${this.basePath}soffice.js`,
-        sofficeWasm: sofficeWasmUrl,
-        sofficeData: sofficeDataUrl,
-        sofficeWorkerJs: `${this.basePath}soffice.worker.js`,
-        browserWorkerJs: `${this.basePath}browser.worker.global.js`,
-        verbose: false,
-        onProgress: (info: {
-          phase: string;
-          percent: number;
-          message: string;
-        }) => {
-          if (progressCallback && !this.initialized) {
-            const simplifiedMessage = trText(
-              'Loading conversion engine ({{percent}}%)...',
-              { percent: Math.round(info.percent) }
+    const stream = response.body
+      .pipeThrough(
+        new TransformStream<Uint8Array<ArrayBuffer>, BufferSource>({
+          transform(chunk, controller) {
+            received += chunk.byteLength;
+            report(
+              total ? Math.min(100, Math.floor((received / total) * 100)) : -1
             );
-            progressCallback({
-              phase: info.phase as LoadProgress['phase'],
-              percent: info.percent,
-              message: simplifiedMessage,
-            });
-          }
-        },
-        onReady: () => {
-          console.log('[LibreOffice] Ready!');
-        },
-        onError: (error: Error) => {
-          console.error('[LibreOffice] Error:', error);
-        },
+            controller.enqueue(chunk);
+          },
+        })
+      )
+      .pipeThrough(new DecompressionStream('gzip'));
+
+    const blob = await new Response(stream, {
+      headers: { 'Content-Type': mimeType },
+    }).blob();
+    signal.throwIfAborted();
+    return URL.createObjectURL(blob);
+  }
+
+  private exchange(
+    worker: Worker,
+    request: Record<string, unknown> | null,
+    expected: WorkerReply['type'],
+    phase: LoadProgress['phase'],
+    onProgress?: ProgressCallback,
+    transfer: Transferable[] = []
+  ): Promise<WorkerReply> {
+    const signal = this.abort.signal;
+    return new Promise((resolve, reject) => {
+      let timer: ReturnType<typeof setTimeout>;
+      const cleanup = () => {
+        clearTimeout(timer);
+        worker.removeEventListener('message', onMessage);
+        worker.removeEventListener('error', onError);
+        worker.removeEventListener('messageerror', onError);
+        signal.removeEventListener('abort', onAbort);
+      };
+      const fail = (error: unknown) => {
+        cleanup();
+        reject(error);
+      };
+      const resetTimer = () => {
+        clearTimeout(timer);
+        timer = setTimeout(
+          () =>
+            fail(
+              new Error(
+                trText('The conversion engine stopped responding. Try again.')
+              )
+            ),
+          WORKER_TIMEOUT_MS
+        );
+      };
+      const onAbort = () => fail(signal.reason);
+      const onError = () =>
+        fail(
+          new Error(
+            trText('The conversion engine stopped unexpectedly. Try again.')
+          )
+        );
+      const onMessage = ({ data }: MessageEvent<WorkerReply>) => {
+        if (request && data.id !== request.id) return;
+        if (data.type === 'progress' && data.progress) {
+          resetTimer();
+          onProgress?.({
+            phase,
+            percent: -1,
+            message: trText(data.progress.message),
+          });
+        } else if (data.type === 'error') {
+          fail(new Error(data.error || trText('Conversion failed.')));
+        } else if (data.type === expected) {
+          cleanup();
+          resolve(data);
+        }
+      };
+
+      if (signal.aborted) {
+        onAbort();
+        return;
+      }
+      worker.addEventListener('message', onMessage);
+      worker.addEventListener('error', onError);
+      worker.addEventListener('messageerror', onError);
+      signal.addEventListener('abort', onAbort, { once: true });
+      resetTimer();
+      try {
+        if (request) worker.postMessage(request, transfer);
+      } catch (error) {
+        fail(error);
+      }
+    });
+  }
+
+  initialize(onProgress?: ProgressCallback): Promise<void> {
+    if (this.ready) return Promise.resolve();
+    if (!this.initialization) {
+      const controller = this.abort;
+      this.initialization = this.start(controller.signal, onProgress)
+        .catch((error) => {
+          if (this.abort === controller) this.destroy();
+          throw error;
+        })
+        .finally(() => {
+          if (this.abort === controller) this.initialization = null;
+        });
+    }
+    return this.initialization;
+  }
+
+  private async start(
+    signal: AbortSignal,
+    onProgress?: ProgressCallback
+  ): Promise<void> {
+    if (!crossOriginIsolated || typeof SharedArrayBuffer === 'undefined') {
+      throw new Error(
+        trText(
+          'This browser cannot start the threaded conversion engine. Open the tool directly in a supported browser.'
+        )
+      );
+    }
+
+    const urlList: string[] = [];
+    const downloadController = new AbortController();
+    const abortDownload = () => downloadController.abort(signal.reason);
+    signal.addEventListener('abort', abortDownload, { once: true });
+    const timer = setTimeout(
+      () =>
+        downloadController.abort(
+          new Error(
+            trText('The conversion engine download timed out. Try again.')
+          )
+        ),
+      ENGINE_DOWNLOAD_TIMEOUT_MS
+    );
+    try {
+      // Stream one file at a time to limit simultaneous decompression buffers.
+      urlList.push(
+        await this.download(
+          'soffice.wasm.gz',
+          'application/wasm',
+          downloadController.signal,
+          onProgress
+        )
+      );
+      urlList.push(
+        await this.download(
+          'soffice.data.gz',
+          'application/octet-stream',
+          downloadController.signal,
+          onProgress
+        )
+      );
+      clearTimeout(timer);
+      signal.throwIfAborted();
+
+      onProgress?.({
+        phase: 'initializing',
+        percent: -1,
+        message: trText('Starting conversion engine…'),
       });
-
-      await this.converter.initialize();
-      this.initialized = true;
-
-      // Call completion message
-      progressCallback?.({
+      const worker = new Worker(this.asset('browser.worker.global.js'));
+      this.worker = worker;
+      await this.exchange(worker, null, 'loaded', 'initializing');
+      await this.exchange(
+        worker,
+        {
+          type: 'init',
+          id: 0,
+          sofficeJs: this.asset('soffice.js'),
+          sofficeWorkerJs: this.asset('soffice.worker.js'),
+          sofficeWasm: urlList[0],
+          sofficeData: urlList[1],
+        },
+        'ready',
+        'initializing',
+        onProgress
+      );
+      this.ready = true;
+      onProgress?.({
         phase: 'ready',
         percent: 100,
         message: trText('Conversion engine ready!'),
       });
-
-      // Null out the callback to prevent any late-firing progress updates
-      progressCallback = undefined;
     } finally {
-      this.initializing = false;
+      clearTimeout(timer);
+      signal.removeEventListener('abort', abortDownload);
+      urlList.forEach((url) => URL.revokeObjectURL(url));
     }
   }
 
   isReady(): boolean {
-    return this.initialized && this.converter !== null;
+    return this.ready;
   }
 
-  async convertToPdf(file: File): Promise<Blob> {
-    if (!this.converter) {
-      throw new Error(trText('Converter not initialized'));
-    }
-
-    console.log(`[LibreOffice] Converting ${file.name} to PDF...`);
-    console.log(
-      `[LibreOffice] File type: ${file.type}, Size: ${file.size} bytes`
+  convertToPdf(file: File, onProgress?: ProgressCallback): Promise<Blob> {
+    // The bundled worker reuses the same temporary filenames for each request.
+    const result = this.queue.then(async () => {
+      const inputData = new Uint8Array(await file.arrayBuffer());
+      if (!inputData.length) throw new Error(trText('Empty document'));
+      await this.initialize();
+      const worker = this.worker!;
+      try {
+        const { data } = await this.exchange(
+          worker,
+          {
+            type: 'convert',
+            id: 1,
+            inputData,
+            inputExt: file.name.split('.').pop()?.toLowerCase() || 'docx',
+            outputFormat: 'pdf',
+          },
+          'result',
+          'converting',
+          onProgress,
+          [inputData.buffer]
+        );
+        if (
+          !data ||
+          data.length < 5 ||
+          new TextDecoder().decode(data.subarray(0, 5)) !== '%PDF-'
+        ) {
+          throw new Error(
+            trText('The converter did not return a valid PDF. Try again.')
+          );
+        }
+        return new Blob([data], { type: 'application/pdf' });
+      } catch (error) {
+        if (this.worker === worker) this.destroy();
+        throw error;
+      }
+    });
+    this.queue = result.then(
+      () => {},
+      () => {}
     );
-
-    try {
-      console.log(`[LibreOffice] Reading file as ArrayBuffer...`);
-      const arrayBuffer = await file.arrayBuffer();
-      const uint8Array = new Uint8Array(arrayBuffer);
-      console.log(`[LibreOffice] File loaded, ${uint8Array.length} bytes`);
-
-      console.log(`[LibreOffice] Calling converter.convert() with buffer...`);
-      const startTime = Date.now();
-
-      // Detect input format - critical for CSV to apply import filters
-      const ext = file.name.split('.').pop()?.toLowerCase() || '';
-      console.log(`[LibreOffice] Detected format from extension: ${ext}`);
-
-      const result = await this.converter.convert(
-        uint8Array,
-        {
-          outputFormat: 'pdf',
-          inputFormat: ext as InputFormat,
-        },
-        file.name
-      );
-
-      const duration = Date.now() - startTime;
-      console.log(
-        `[LibreOffice] Conversion complete! Duration: ${duration}ms, Size: ${result.data.length} bytes`
-      );
-
-      // Create a copy to avoid SharedArrayBuffer type issues
-      const data = new Uint8Array(result.data);
-      return new Blob([data], { type: result.mimeType });
-    } catch (error) {
-      console.error(`[LibreOffice] Conversion FAILED for ${file.name}:`, error);
-      console.error(`[LibreOffice] Error details:`, {
-        message: error instanceof Error ? error.message : String(error),
-        stack: error instanceof Error ? error.stack : undefined,
-      });
-      throw error;
-    }
+    return result;
   }
 
-  async wordToPdf(file: File): Promise<Blob> {
+  wordToPdf(file: File): Promise<Blob> {
     return this.convertToPdf(file);
   }
 
-  async pptToPdf(file: File): Promise<Blob> {
+  pptToPdf(file: File): Promise<Blob> {
     return this.convertToPdf(file);
   }
 
-  async excelToPdf(file: File): Promise<Blob> {
+  excelToPdf(file: File): Promise<Blob> {
     return this.convertToPdf(file);
   }
 
-  async destroy(): Promise<void> {
-    if (this.converter) {
-      await this.converter.destroy();
-    }
-    this.converter = null;
-    this.initialized = false;
+  destroy(): void {
+    this.abort.abort();
+    this.abort = new AbortController();
+    this.worker?.terminate();
+    this.worker = null;
+    this.initialization = null;
+    this.ready = false;
   }
 }
 
 export function getLibreOfficeConverter(
   basePath?: string
 ): LibreOfficeConverter {
-  if (!converterInstance) {
-    converterInstance = new LibreOfficeConverter(basePath);
-  }
-  return converterInstance;
+  return (converterInstance ??= new LibreOfficeConverter(basePath));
 }
