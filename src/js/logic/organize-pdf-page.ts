@@ -271,8 +271,8 @@ async function renderThumbnails() {
 
   grid.innerHTML = '';
   grid.classList.remove('hidden');
-  processBtn.classList.remove('hidden');
-  advancedSettings.classList.remove('hidden');
+  processBtn.classList.add('hidden');
+  advancedSettings.classList.add('hidden');
 
   for (let i = 1; i <= organizeState.totalPages; i++) {
     const page = await organizeState.pdfJsDoc.getPage(i);
@@ -329,6 +329,8 @@ async function renderThumbnails() {
   createIcons({ icons });
   initializeSortable();
   initPagePreview(grid, organizeState.pdfJsDoc);
+  processBtn.classList.remove('hidden');
+  advancedSettings.classList.remove('hidden');
 }
 
 function initializeSortable() {
