@@ -3437,12 +3437,6 @@
     ],
     "fileCount": 1
   },
-  "Failed to fetch {{url}}: HTTP {{status}}": {
-    "files": [
-      "utils/libreoffice-loader.ts"
-    ],
-    "fileCount": 1
-  },
   "Failed to get 2D context for page {{pageNumber}}": {
     "files": [
       "utils/render-utils.ts"
@@ -7126,7 +7120,7 @@
       "logic/odt-to-pdf-page.ts",
       "logic/powerpoint-to-pdf-page.ts"
     ],
-    "fileCount": 5
+    "fileCount": 6
   },
   "Producer": {
     "files": [
@@ -8775,12 +8769,6 @@
   "The compression engine stopped unexpectedly.": {
     "files": [
       "utils/compress.ts"
-    ],
-    "fileCount": 1
-  },
-  "The conversion engine download timed out. Try again.": {
-    "files": [
-      "utils/libreoffice-loader.ts"
     ],
     "fileCount": 1
   },

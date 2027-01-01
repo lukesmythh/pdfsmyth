@@ -747,6 +747,7 @@ export default defineConfig(({ command }) => {
           .update(
             [
               'browser.worker.global.js',
+              'streaming.worker.js',
               'soffice.js',
               'soffice.worker.js',
               'soffice.wasm.gz',

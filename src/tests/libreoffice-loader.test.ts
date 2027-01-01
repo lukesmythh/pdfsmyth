@@ -1,5 +1,4 @@
 // @vitest-environment node
-import { gzipSync } from 'node:zlib';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LibreOfficeConverter } from '../js/utils/libreoffice-loader';
 
@@ -38,16 +37,6 @@ beforeEach(() => {
   vi.stubGlobal('crossOriginIsolated', true);
   vi.stubGlobal('__LIBREOFFICE_VERSION__', 'test');
   vi.stubGlobal('location', new URL('https://example.test/'));
-  const bytes = Uint8Array.from(gzipSync('test engine'));
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(
-      async () =>
-        new Response(bytes, {
-          headers: { 'Content-Length': String(bytes.length) },
-        })
-    )
-  );
 });
 
 afterEach(() => {

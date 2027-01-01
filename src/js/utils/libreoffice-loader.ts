@@ -1,7 +1,6 @@
 import { trText } from '../i18n/i18n.js';
 
 const ENGINE_PATH = import.meta.env.BASE_URL + 'libreoffice-wasm/';
-const ENGINE_DOWNLOAD_TIMEOUT_MS = 180_000;
 const WORKER_TIMEOUT_MS = 120_000;
 
 export interface LoadProgress {
@@ -18,7 +17,7 @@ interface WorkerReply {
   type: 'loaded' | 'ready' | 'progress' | 'result' | 'error';
   data?: Uint8Array<ArrayBuffer>;
   error?: string;
-  progress?: { percent: number; message: string };
+  progress?: { percent: number; message?: string; file?: string };
 }
 
 let converterInstance: LibreOfficeConverter | null = null;
@@ -37,61 +36,6 @@ export class LibreOfficeConverter {
       this.basePath + name + '?v=' + __LIBREOFFICE_VERSION__,
       location.href
     ).href;
-  }
-
-  private async download(
-    name: string,
-    mimeType: string,
-    signal: AbortSignal,
-    onProgress?: ProgressCallback
-  ): Promise<string> {
-    const response = await fetch(this.asset(name), { signal });
-    if (!response.ok || !response.body) {
-      throw new Error(
-        trText('Failed to fetch {{url}}: HTTP {{status}}', {
-          url: name,
-          status: response.status,
-        })
-      );
-    }
-
-    const total = response.headers.get('Content-Encoding')
-      ? 0
-      : Number(response.headers.get('Content-Length'));
-    let received = 0;
-    let lastPercent = -2;
-    const report = (percent: number) => {
-      if (percent === lastPercent) return;
-      lastPercent = percent;
-      onProgress?.({
-        phase: 'loading',
-        percent,
-        message: trText('Downloading conversion engine ({{file}})…', {
-          file: name,
-        }),
-      });
-    };
-    report(total ? 0 : -1);
-
-    const stream = response.body
-      .pipeThrough(
-        new TransformStream<Uint8Array<ArrayBuffer>, BufferSource>({
-          transform(chunk, controller) {
-            received += chunk.byteLength;
-            report(
-              total ? Math.min(100, Math.floor((received / total) * 100)) : -1
-            );
-            controller.enqueue(chunk);
-          },
-        })
-      )
-      .pipeThrough(new DecompressionStream('gzip'));
-
-    const blob = await new Response(stream, {
-      headers: { 'Content-Type': mimeType },
-    }).blob();
-    signal.throwIfAborted();
-    return URL.createObjectURL(blob);
   }
 
   private exchange(
@@ -139,11 +83,22 @@ export class LibreOfficeConverter {
         if (request && data.id !== request.id) return;
         if (data.type === 'progress' && data.progress) {
           resetTimer();
-          onProgress?.({
-            phase,
-            percent: -1,
-            message: trText(data.progress.message),
-          });
+          const { file, percent, message } = data.progress;
+          onProgress?.(
+            file
+              ? {
+                  phase: 'loading',
+                  percent,
+                  message: trText('Downloading conversion engine ({{file}})…', {
+                    file,
+                  }),
+                }
+              : {
+                  phase,
+                  percent: -1,
+                  message: trText(message || 'Processing...'),
+                }
+          );
         } else if (data.type === 'error') {
           fail(new Error(data.error || trText('Conversion failed.')));
         } else if (data.type === expected) {
@@ -197,73 +152,35 @@ export class LibreOfficeConverter {
       );
     }
 
-    const urlList: string[] = [];
-    const downloadController = new AbortController();
-    const abortDownload = () => downloadController.abort(signal.reason);
-    signal.addEventListener('abort', abortDownload, { once: true });
-    const timer = setTimeout(
-      () =>
-        downloadController.abort(
-          new Error(
-            trText('The conversion engine download timed out. Try again.')
-          )
-        ),
-      ENGINE_DOWNLOAD_TIMEOUT_MS
+    signal.throwIfAborted();
+    onProgress?.({
+      phase: 'initializing',
+      percent: -1,
+      message: trText('Starting conversion engine…'),
+    });
+    const worker = new Worker(this.asset('streaming.worker.js'));
+    this.worker = worker;
+    await this.exchange(worker, null, 'loaded', 'initializing');
+    await this.exchange(
+      worker,
+      {
+        type: 'init',
+        id: 0,
+        sofficeJs: this.asset('soffice.js'),
+        sofficeWorkerJs: this.asset('soffice.worker.js'),
+        sofficeWasm: this.asset('soffice.wasm.gz'),
+        sofficeData: this.asset('soffice.data.gz'),
+      },
+      'ready',
+      'initializing',
+      onProgress
     );
-    try {
-      // Stream one file at a time to limit simultaneous decompression buffers.
-      urlList.push(
-        await this.download(
-          'soffice.wasm.gz',
-          'application/wasm',
-          downloadController.signal,
-          onProgress
-        )
-      );
-      urlList.push(
-        await this.download(
-          'soffice.data.gz',
-          'application/octet-stream',
-          downloadController.signal,
-          onProgress
-        )
-      );
-      clearTimeout(timer);
-      signal.throwIfAborted();
-
-      onProgress?.({
-        phase: 'initializing',
-        percent: -1,
-        message: trText('Starting conversion engine…'),
-      });
-      const worker = new Worker(this.asset('browser.worker.global.js'));
-      this.worker = worker;
-      await this.exchange(worker, null, 'loaded', 'initializing');
-      await this.exchange(
-        worker,
-        {
-          type: 'init',
-          id: 0,
-          sofficeJs: this.asset('soffice.js'),
-          sofficeWorkerJs: this.asset('soffice.worker.js'),
-          sofficeWasm: urlList[0],
-          sofficeData: urlList[1],
-        },
-        'ready',
-        'initializing',
-        onProgress
-      );
-      this.ready = true;
-      onProgress?.({
-        phase: 'ready',
-        percent: 100,
-        message: trText('Conversion engine ready!'),
-      });
-    } finally {
-      clearTimeout(timer);
-      signal.removeEventListener('abort', abortDownload);
-      urlList.forEach((url) => URL.revokeObjectURL(url));
-    }
+    this.ready = true;
+    onProgress?.({
+      phase: 'ready',
+      percent: 100,
+      message: trText('Conversion engine ready!'),
+    });
   }
 
   isReady(): boolean {
