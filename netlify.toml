@@ -5,3 +5,7 @@
 [build.environment]
   NODE_VERSION = "22"
 
+[[headers]]
+  for = "/libreoffice-wasm/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"

@@ -1626,6 +1626,12 @@
     ],
     "fileCount": 1
   },
+  "Conversion failed.": {
+    "files": [
+      "utils/libreoffice-loader.ts"
+    ],
+    "fileCount": 1
+  },
   "Conversion failed: could not create PDF/A definition": {
     "files": [
       "utils/ghostscript-loader.ts"
@@ -1833,12 +1839,6 @@
   "Converted {{pageCount}} pages to SVG!": {
     "files": [
       "logic/pdf-to-svg-page.ts"
-    ],
-    "fileCount": 1
-  },
-  "Converter not initialized": {
-    "files": [
-      "utils/libreoffice-loader.ts"
     ],
     "fileCount": 1
   },
@@ -2659,6 +2659,12 @@
     ],
     "fileCount": 1
   },
+  "Downloading conversion engine ({{file}})…": {
+    "files": [
+      "utils/libreoffice-loader.ts"
+    ],
+    "fileCount": 1
+  },
   "Downloads started for all files.": {
     "files": [
       "logic/deskew-pdf-page.ts"
@@ -2825,6 +2831,12 @@
   "Embedding files into PDF...": {
     "files": [
       "logic/add-attachments-page.ts"
+    ],
+    "fileCount": 1
+  },
+  "Empty document": {
+    "files": [
+      "utils/libreoffice-loader.ts"
     ],
     "fileCount": 1
   },
@@ -3425,12 +3437,6 @@
     ],
     "fileCount": 1
   },
-  "Failed to fetch {{url}}: HTTP {{status}}": {
-    "files": [
-      "utils/libreoffice-loader.ts"
-    ],
-    "fileCount": 1
-  },
   "Failed to get 2D context for page {{pageNumber}}": {
     "files": [
       "utils/render-utils.ts"
@@ -3725,6 +3731,14 @@
       "logic/compress-pdf-page.ts"
     ],
     "fileCount": 1
+  },
+  "File {{number}} of {{total}}: {{stage}}": {
+    "files": [
+      "logic/excel-to-pdf-page.ts",
+      "logic/odg-to-pdf-page.ts",
+      "logic/odp-to-pdf-page.ts"
+    ],
+    "fileCount": 13
   },
   "File {{n}}/{{length}}: Page {{n2}}/{{pageCount}}": {
     "files": [
@@ -4997,18 +5011,6 @@
   "Loading comparison {{currentPage}} of {{length}}...": {
     "files": [
       "logic/compare-pdfs-page.ts"
-    ],
-    "fileCount": 1
-  },
-  "Loading conversion engine ({{percent}}%)...": {
-    "files": [
-      "utils/libreoffice-loader.ts"
-    ],
-    "fileCount": 1
-  },
-  "Loading conversion engine...": {
-    "files": [
-      "utils/libreoffice-loader.ts"
     ],
     "fileCount": 1
   },
@@ -7118,7 +7120,7 @@
       "logic/odt-to-pdf-page.ts",
       "logic/powerpoint-to-pdf-page.ts"
     ],
-    "fileCount": 5
+    "fileCount": 6
   },
   "Producer": {
     "files": [
@@ -8325,6 +8327,12 @@
     ],
     "fileCount": 1
   },
+  "Starting conversion engine…": {
+    "files": [
+      "utils/libreoffice-loader.ts"
+    ],
+    "fileCount": 1
+  },
   "Stitch all pages into one continuous page": {
     "files": [
       "workflow/nodes/registry.ts"
@@ -8764,6 +8772,24 @@
     ],
     "fileCount": 1
   },
+  "The conversion engine stopped responding. Try again.": {
+    "files": [
+      "utils/libreoffice-loader.ts"
+    ],
+    "fileCount": 1
+  },
+  "The conversion engine stopped unexpectedly. Try again.": {
+    "files": [
+      "utils/libreoffice-loader.ts"
+    ],
+    "fileCount": 1
+  },
+  "The converter did not return a valid PDF. Try again.": {
+    "files": [
+      "utils/libreoffice-loader.ts"
+    ],
+    "fileCount": 1
+  },
   "The current password you entered is incorrect. Please try again.": {
     "files": [
       "logic/change-permissions-page.ts"
@@ -8852,6 +8878,12 @@
   "This PDF is password-protected. Please enter the current password to proceed.": {
     "files": [
       "logic/change-permissions-page.ts"
+    ],
+    "fileCount": 1
+  },
+  "This browser cannot start the threaded conversion engine. Open the tool directly in a supported browser.": {
+    "files": [
+      "utils/libreoffice-loader.ts"
     ],
     "fileCount": 1
   },

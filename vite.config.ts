@@ -742,6 +742,31 @@ export default defineConfig(({ command }) => {
           .filter(Boolean)
       ),
       __ENGINE_VERSION__: JSON.stringify(engineVersion()),
+      __LIBREOFFICE_VERSION__: JSON.stringify(
+        createHash('sha256')
+          .update(
+            [
+              'browser.worker.global.js',
+              'streaming.worker.js',
+              'soffice.js',
+              'soffice.worker.js',
+              'soffice.wasm.gz',
+              'soffice.data.gz',
+            ]
+              .map((file) =>
+                createHash('sha256')
+                  .update(
+                    fs.readFileSync(
+                      resolve(__dirname, 'public/libreoffice-wasm', file)
+                    )
+                  )
+                  .digest('hex')
+              )
+              .join(':')
+          )
+          .digest('hex')
+          .slice(0, 16)
+      ),
     },
     resolve: {
       alias: {
@@ -1067,4 +1092,3 @@ export default defineConfig(({ command }) => {
     },
   };
 });
-

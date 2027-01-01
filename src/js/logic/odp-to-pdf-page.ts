@@ -109,7 +109,9 @@ onPageReady(() => {
       if (state.files.length === 1) {
         const file = state.files[0];
         showLoader(trText('Converting {{name}}...', { name: file.name }));
-        const pdfBlob = await converter.convertToPdf(file);
+        const pdfBlob = await converter.convertToPdf(file, ({ message }) =>
+          showLoader(message)
+        );
 
         const baseName = file.name.replace(/\.[^/.]+$/, '');
         downloadFile(pdfBlob, `${baseName}.pdf`);
@@ -137,7 +139,15 @@ onPageReady(() => {
               name: file.name,
             })
           );
-          const pdfBlob = await converter.convertToPdf(file);
+          const pdfBlob = await converter.convertToPdf(file, ({ message }) =>
+            showLoader(
+              trText('File {{number}} of {{total}}: {{stage}}', {
+                number: i + 1,
+                total: state.files.length,
+                stage: message,
+              })
+            )
+          );
 
           const baseName = file.name.replace(/\.[^/.]+$/, '');
           zip.file(`${baseName}.pdf`, pdfBlob);
